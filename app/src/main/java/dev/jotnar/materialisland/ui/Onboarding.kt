@@ -154,10 +154,8 @@ internal fun OnboardingScreen(onFinish: () -> Unit) {
                     ),
                 )
             }
-            Step.ACCESSIBILITY ->
-                if (SettingsStore.current.a11yDisclosureAccepted) {
-                    waiting = true; ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                } else showDisclosure = true
+            // En la guía el aviso sale siempre antes de ir a los ajustes de accesibilidad.
+            Step.ACCESSIBILITY -> showDisclosure = true
             Step.BATTERY -> {
                 waiting = true
                 runCatching {

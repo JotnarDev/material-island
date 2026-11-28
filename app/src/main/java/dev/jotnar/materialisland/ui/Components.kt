@@ -31,9 +31,12 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.toShape
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -105,15 +108,15 @@ fun GroupTitle(text: String) {
 }
 
 /**
- * Grupo de filas al estilo de Ajustes de Android 16: tarjetas separadas por 2 dp, con esquinas grandes
- * solo arriba del todo y abajo del todo.
+ * Lista segmentada de M3 Expressive: elementos separados por 2 dp, esquinas de 16 dp por fuera
+ * (arriba del todo y abajo del todo) y de 4 dp por dentro.
  */
 @Composable
 fun Group(vararg rows: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEachIndexed { i, row ->
-            val big = 22.dp
-            val small = 5.dp
+            val big = 16.dp
+            val small = 4.dp
             val shape = RoundedCornerShape(
                 topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small,
                 bottomStart = if (i == rows.lastIndex) big else small, bottomEnd = if (i == rows.lastIndex) big else small,
@@ -125,13 +128,25 @@ fun Group(vararg rows: @Composable () -> Unit) {
     }
 }
 
+/**
+ * Formas de la librería de M3 Expressive para los iconos de las filas. La forma no tiene significado
+ * (la guía: "shape is versatile, not semantic"); cada fila toma siempre la misma según su título.
+ */
+private val RowShapes by lazy {
+    listOf(
+        MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Gem, MaterialShapes.Sunny,
+        MaterialShapes.Cookie6Sided, MaterialShapes.Pentagon, MaterialShapes.Puffy, MaterialShapes.Cookie4Sided,
+    )
+}
+
 @Composable
-private fun RowIcon(icon: ImageVector?, tint: Color = MaterialTheme.colorScheme.onPrimaryContainer) {
+private fun RowIcon(icon: ImageVector?, key: String) {
     if (icon == null) return
+    val shape = RowShapes[key.hashCode().mod(RowShapes.size)].toShape()
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+        Modifier.size(40.dp).clip(shape).background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp)) }
+    ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
     Spacer(Modifier.width(16.dp))
 }
 
@@ -141,7 +156,7 @@ fun NavRow(title: String, subtitle: String? = null, icon: ImageVector? = null, o
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowIcon(icon)
+        RowIcon(icon, title)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -156,7 +171,7 @@ fun SwitchRow(title: String, checked: Boolean, subtitle: String? = null, icon: I
         Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowIcon(icon)
+        RowIcon(icon, title)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -202,7 +217,7 @@ fun <T> ChoiceRow(title: String, options: List<T>, selected: T, label: (T) -> St
         Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowIcon(icon)
+        RowIcon(icon, title)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(label(selected), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -233,18 +248,31 @@ fun <T> ChoiceRow(title: String, options: List<T>, selected: T, label: (T) -> St
     }
 }
 
-/** Botones segmentados para 2-3 opciones. */
+/**
+ * Grupo de botones conectado para 2-4 opciones (sustituye a los botones segmentados, que M3 Expressive
+ * ya no recomienda): 2 dp entre botones, exterior redondo, interior cuadrado; el elegido se vuelve redondo.
+ */
 @Composable
 fun <T> SegmentedRow(title: String, options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(10.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
             options.forEachIndexed { i, o ->
-                SegmentedButton(
-                    selected = o == selected, onClick = { onSelect(o) },
-                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                ) { Text(label(o), maxLines = 1) }
+                ToggleButton(
+                    checked = o == selected, onCheckedChange = { onSelect(o) },
+                    modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+                    shapes = when (i) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                ) {
+                    Text(
+                        label(o), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        style = if (o == selected) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
         }
     }

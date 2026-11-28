@@ -18,6 +18,9 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawOutline
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -127,6 +130,44 @@ fun PulsingShapeIcon(icon: ImageVector, container: Color, tint: Color, size: Dp,
     Box(Modifier.size(size).clip(shape).background(container), contentAlignment = Alignment.Center) {
         androidx.compose.material3.Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.58f))
     }
+}
+
+/**
+ * Fondo de ilustración con una forma de la librería de Material 3 Expressive. Entra desde un círculo y,
+ * cada vez que cambia [index], hace morph a la siguiente forma de [shapes] con el resorte espacial
+ * expresivo por defecto (amortiguación 0,8, rigidez 380) y gira un poco. El contenido no se recorta.
+ */
+@Composable
+fun ShapeBackdrop(
+    shapes: List<androidx.graphics.shapes.RoundedPolygon>,
+    index: Int,
+    color: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
+    val target = shapes[index.mod(shapes.size)]
+    var from by remember { mutableStateOf(MaterialShapes.Circle) }
+    var to by remember { mutableStateOf(MaterialShapes.Circle) }
+    val progress = remember { androidx.compose.animation.core.Animatable(1f) }
+    val turn = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(target) {
+        if (target === to) return@LaunchedEffect
+        from = to; to = target
+        progress.snapTo(0f)
+        kotlinx.coroutines.coroutineScope {
+            launch { turn.animateTo(turn.value + 45f, spring(dampingRatio = 0.8f, stiffness = 380f)) }
+            progress.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 380f))
+        }
+    }
+    val morph = remember(from, to) { Morph(from, to) }
+    Box(
+        modifier.drawBehind {
+            val outline = MorphShape(morph, progress.value, turn.value).createOutline(size, layoutDirection, this)
+            drawOutline(outline, color)
+        },
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
 }
 
 // ── Barra ondulada (seek bar del reproductor de Android) ─────────────────

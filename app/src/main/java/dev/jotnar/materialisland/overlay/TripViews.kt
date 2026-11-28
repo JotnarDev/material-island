@@ -154,10 +154,8 @@ internal fun TripBody(item: IslandItem, p: IslandPalette, actions: @Composable (
     val t = item.trip ?: return
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Ilustración que distingue viaje, comida o paquete.
-        Box(
-            Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)).background(p.accentContainer.copy(alpha = 0.45f)),
-            contentAlignment = Alignment.Center,
-        ) { TripArt(t.type, t.stage, 52.dp, p.accent) }
+        // Sobre una forma de la librería que hace morph en cada etapa (buscando, en camino, llegando...).
+        ShapeBackdrop(tripShapes(t.type), t.stage, p.accentContainer, Modifier.size(64.dp)) { TripArt(t.type, t.stage, 52.dp, p.accent) }
         Spacer(Modifier.width(Sp.group))
         Column(Modifier.weight(1f)) {
             Text(item.title, style = MaterialTheme.typography.titleMedium, color = p.content, maxLines = 2, overflow = TextOverflow.Ellipsis)

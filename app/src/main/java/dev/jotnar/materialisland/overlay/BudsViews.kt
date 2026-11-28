@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -71,7 +70,7 @@ private fun DrawScope.bud(cx: Float, cy: Float, s: Float, dir: Float, tip: Color
     rotate(degrees = 14f * dir, pivot = Offset(cx, cy)) {
         // Patilla
         drawRoundRect(
-            Brush.horizontalGradient(listOf(BudWhite, BudShade), startX = cx - 0.08f * s, endX = cx + 0.08f * s),
+            BudWhite,
             topLeft = Offset(cx - 0.075f * s, cy), size = Size(0.15f * s, 0.46f * s),
             cornerRadius = CornerRadius(0.075f * s),
         )
@@ -81,12 +80,9 @@ private fun DrawScope.bud(cx: Float, cy: Float, s: Float, dir: Float, tip: Color
             cornerRadius = CornerRadius(0.025f * s),
         )
         // Cabeza
-        drawCircle(
-            Brush.radialGradient(
-                listOf(Color.White, BudWhite, BudShade), center = Offset(cx - 0.06f * s * dir, cy - 0.1f * s), radius = 0.3f * s,
-            ),
-            radius = 0.21f * s, center = Offset(cx, cy - 0.04f * s),
-        )
+        // Cabeza en dos tonos planos: sombra abajo, cara clara encima.
+        drawCircle(BudShade, radius = 0.21f * s, center = Offset(cx, cy - 0.04f * s))
+        drawCircle(BudWhite, radius = 0.19f * s, center = Offset(cx - 0.02f * s * dir, cy - 0.06f * s))
         // Almohadilla (hacia dentro), del color de acento
         drawOval(
             tip, topLeft = Offset(cx + dir * 0.1f * s - 0.075f * s, cy - 0.16f * s), size = Size(0.15f * s, 0.2f * s),
@@ -100,9 +96,9 @@ private fun DrawScope.case(cx: Float, cy: Float, s: Float, led: Color) {
     val w = 0.78f * s; val h = 0.56f * s
     val tl = Offset(cx - w / 2, cy - h / 2)
     drawRoundRect(
-        Brush.verticalGradient(listOf(Color.White, BudWhite, BudShade), startY = tl.y, endY = tl.y + h),
-        topLeft = tl, size = Size(w, h), cornerRadius = CornerRadius(0.24f * s),
+        BudShade, topLeft = tl, size = Size(w, h), cornerRadius = CornerRadius(0.24f * s),
     )
+    drawRoundRect(BudWhite, topLeft = tl, size = Size(w, h * 0.86f), cornerRadius = CornerRadius(0.24f * s))
     // Línea de la tapa
     drawLine(BudShade, Offset(tl.x + 0.06f * s, tl.y + h * 0.36f), Offset(tl.x + w - 0.06f * s, tl.y + h * 0.36f), strokeWidth = 0.018f * s)
     // Luz de estado
@@ -113,7 +109,7 @@ private fun DrawScope.headphones(s: Float, cushion: Color, wave: Float) {
     val c = Offset(0.5f * s, 0.52f * s)
     // Diadema
     drawArc(
-        Brush.verticalGradient(listOf(Color.White, BudShade)), startAngle = 180f, sweepAngle = 180f, useCenter = false,
+        BudWhite, startAngle = 180f, sweepAngle = 180f, useCenter = false,
         topLeft = Offset(0.17f * s, 0.14f * s), size = Size(0.66f * s, 0.7f * s),
         style = Stroke(width = 0.07f * s, cap = StrokeCap.Round),
     )
@@ -121,7 +117,7 @@ private fun DrawScope.headphones(s: Float, cushion: Color, wave: Float) {
     for (dir in listOf(-1f, 1f)) {
         val x = c.x + dir * 0.33f * s
         drawRoundRect(
-            Brush.verticalGradient(listOf(Color.White, BudWhite, BudShade)),
+            BudWhite,
             topLeft = Offset(x - 0.11f * s, c.y - 0.06f * s), size = Size(0.22f * s, 0.36f * s), cornerRadius = CornerRadius(0.11f * s),
         )
         drawRoundRect(
@@ -145,8 +141,6 @@ private fun DrawScope.headphones(s: Float, cushion: Color, wave: Float) {
 private fun DrawScope.speaker(s: Float, accent: Color, wave: Float) {
     val beat = sin(wave * 4 * PI).toFloat().let { if (it > 0f) it else 0f }
     val bodyL = 0.16f * s; val bodyT = 0.34f * s; val bodyW = 0.68f * s; val bodyH = 0.36f * s
-    // Sombra
-    drawOval(Color.Black.copy(alpha = 0.25f), topLeft = Offset(0.24f * s, 0.74f * s), size = Size(0.52f * s, 0.06f * s))
     // Ondas a cada lado
     for (dir in listOf(-1f, 1f)) for (i in 0..1) {
         val k = (wave * 2 + i * 0.5f) % 1f
@@ -159,7 +153,7 @@ private fun DrawScope.speaker(s: Float, accent: Color, wave: Float) {
     }
     // Cuerpo con tela del color de acento
     drawRoundRect(
-        Brush.verticalGradient(listOf(accent, accent.copy(red = accent.red * 0.75f, green = accent.green * 0.75f, blue = accent.blue * 0.75f)), startY = bodyT, endY = bodyT + bodyH),
+        accent,
         topLeft = Offset(bodyL, bodyT), size = Size(bodyW, bodyH), cornerRadius = CornerRadius(bodyH / 2),
     )
     // Rejilla en toda la tela (puntitos)
@@ -188,11 +182,10 @@ private fun DrawScope.speaker(s: Float, accent: Color, wave: Float) {
 private fun DrawScope.laptop(s: Float, accent: Color, open: Float, wave: Float) {
     val hingeY = 0.66f * s
     // Sombra y base (teclado en perspectiva)
-    drawOval(Color.Black.copy(alpha = 0.25f), topLeft = Offset(0.12f * s, 0.74f * s), size = Size(0.76f * s, 0.06f * s))
     val base = androidx.compose.ui.graphics.Path().apply {
         moveTo(0.2f * s, hingeY); lineTo(0.8f * s, hingeY); lineTo(0.9f * s, 0.75f * s); lineTo(0.1f * s, 0.75f * s); close()
     }
-    drawPath(base, Brush.verticalGradient(listOf(BudWhite, BudShade), startY = hingeY, endY = 0.75f * s))
+    drawPath(base, BudWhite)
     for (r in 0..1) drawLine(BudShade.copy(alpha = 0.9f), Offset((0.24f - r * 0.04f) * s, (0.69f + r * 0.03f) * s), Offset((0.76f + r * 0.04f) * s, (0.69f + r * 0.03f) * s), strokeWidth = 0.012f * s)
     drawRoundRect(BudShade, topLeft = Offset(0.43f * s, 0.725f * s), size = Size(0.14f * s, 0.018f * s), cornerRadius = CornerRadius(0.01f * s))
     // Pantalla: se "levanta" desde la bisagra (escala vertical)
@@ -202,7 +195,7 @@ private fun DrawScope.laptop(s: Float, accent: Color, open: Float, wave: Float) 
         val inset = 0.025f * s
         if (h > 2 * inset) {
             drawRoundRect(
-                Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.55f)), start = Offset(0.2f * s, hingeY - h), end = Offset(0.8f * s, hingeY)),
+                accent,
                 topLeft = Offset(0.2f * s + inset, hingeY - h + inset), size = Size(0.6f * s - 2 * inset, h - 2 * inset), cornerRadius = CornerRadius(0.015f * s),
             )
             // Símbolo de Bluetooth que late
@@ -281,6 +274,14 @@ internal fun BudsArt(type: BudsInfo.Type, size: Dp, accent: Color, showCase: Boo
             }
         }
     }
+}
+
+/** Forma de la librería detrás de cada tipo de dispositivo. */
+internal fun budsShape(type: BudsInfo.Type) = when (type) {
+    BudsInfo.Type.EARBUDS -> androidx.compose.material3.MaterialShapes.Cookie9Sided
+    BudsInfo.Type.SPEAKER -> androidx.compose.material3.MaterialShapes.Sunny
+    BudsInfo.Type.COMPUTER -> androidx.compose.material3.MaterialShapes.Gem
+    BudsInfo.Type.HEADPHONES -> androidx.compose.material3.MaterialShapes.Clover4Leaf
 }
 
 /** Solo para el color de la luz del estuche sin depender de la paleta (verde / rojo / gris). */
@@ -371,7 +372,10 @@ internal fun BudsCard(item: IslandItem, p: IslandPalette) {
     val level = b.shown
     Column(Modifier.fillMaxWidth().padding(Sp.edge)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BudsArt(b.type, 104.dp, p.accent, showCase = b.type == BudsInfo.Type.EARBUDS && b.case != null, caseLevel = b.case)
+            // Sobre su forma de la librería; al desconectarse hace morph a un círculo.
+            ShapeBackdrop(listOf(budsShape(b.type), androidx.compose.material3.MaterialShapes.Circle), if (b.connected) 0 else 1, p.accentContainer, Modifier.size(104.dp)) {
+                BudsArt(b.type, 96.dp, p.accent, showCase = b.type == BudsInfo.Type.EARBUDS && b.case != null, caseLevel = b.case)
+            }
             Spacer(Modifier.width(Sp.edge))
             Column(Modifier.weight(1f)) {
                 Caption(item.text ?: if (b.connected) "Connected" else "Disconnected", if (item.text == "Low battery") BatteryRed else p.variant)

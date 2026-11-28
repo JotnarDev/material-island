@@ -2,9 +2,7 @@ package dev.jotnar.materialisland.core
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Shader
 import android.os.SystemClock
 import dev.jotnar.materialisland.model.ActionStyle
 import dev.jotnar.materialisland.model.IslandAction
@@ -20,18 +18,20 @@ object Demo {
         BLUETOOTH("Bluetooth"), SPEAKER("Speaker"), LAPTOP("Laptop"), RINGER("Vibrate"), RIDE("Ride"), ORDER("Order"), PARCEL("Package"), PRIVACY("Camera in use"),
     }
 
-    private fun gradient(a: Int, b: Int): Bitmap {
+    /** Fondo de dos campos planos: color a y un gran círculo de color b en la esquina. */
+    private fun fields(a: Int, b: Int): Bitmap {
         val bmp = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
-        val p = Paint().apply { shader = LinearGradient(0f, 0f, 256f, 256f, a, b, Shader.TileMode.CLAMP) }
-        Canvas(bmp).drawRect(0f, 0f, 256f, 256f, p)
+        val c = Canvas(bmp)
+        c.drawColor(a)
+        c.drawCircle(256f, 256f, 210f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = b })
         return bmp
     }
 
     private var demoPlaying = true
 
-    /** Portada de la demo: degradado con anillos y un sol, para que se note el cristal desenfocado. */
+    /** Portada de la demo: campos de color planos con anillos y un sol, para que se note el cristal desenfocado. */
     private val demoCover: Bitmap by lazy {
-        val bmp = gradient(0xFFFF8A65.toInt(), 0xFF7E57C2.toInt())
+        val bmp = fields(0xFFFF8A65.toInt(), 0xFF7E57C2.toInt())
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.color = 0xFFFFE082.toInt(); c.drawCircle(176f, 84f, 38f, p)

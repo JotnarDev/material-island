@@ -1024,13 +1024,10 @@ private fun ChargingPill(item: IslandItem, c: ChargeInfo, p: IslandPalette, d: D
             .drawBehind {
                 val k = sweep.value
                 if (on && k in 0.001f..0.999f) {
-                    val band = this.size.width * 0.45f
-                    val x = -band + (this.size.width + band) * k
+                    // Relleno plano que avanza como la carga y se desvanece al llegar al final.
                     drawRect(
-                        Brush.horizontalGradient(
-                            0f to Color.Transparent, 0.5f to ChargeGreen.copy(alpha = 0.28f), 1f to Color.Transparent,
-                            startX = x, endX = x + band,
-                        ),
+                        ChargeGreen.copy(alpha = 0.26f * (1f - k)),
+                        size = androidx.compose.ui.geometry.Size(this.size.width * k, this.size.height),
                     )
                 }
             }
@@ -1421,7 +1418,7 @@ private fun MediaFull(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSett
     val pos = rememberMediaPos(m)
     val art = m.art
     var panelH by remember { mutableStateOf(0) }
-    val fallback = Brush.linearGradient(listOf(p.accentContainer, p.bg))
+    val fallback = androidx.compose.ui.graphics.SolidColor(p.accentContainer)
     Box(Modifier.width(d.cardW).height(d.cardW * 1.08f)) {
         @Composable
         fun ArtLayer(modifier: Modifier) {

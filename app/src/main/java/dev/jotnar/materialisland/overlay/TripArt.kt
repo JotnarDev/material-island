@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -62,9 +61,11 @@ private fun DrawScope.car(s: Float, accent: Color, spin: Float, wave: Float, mov
         drawPath(w1, Glass); drawPath(w2, Glass)
         // Carrocería
         drawRoundRect(
-            Brush.verticalGradient(listOf(lerp(accent, Color.White, 0.15f), accent, lerp(accent, Color.Black, 0.2f)), startY = 0.44f * s, endY = 0.7f * s),
+            accent,
             topLeft = Offset(0.2f * s, 0.44f * s), size = Size(0.72f * s, 0.24f * s), cornerRadius = CornerRadius(0.08f * s),
         )
+        // Faldón inferior un tono más oscuro (volumen con colores planos).
+        drawRoundRect(lerp(accent, Color.Black, 0.2f), topLeft = Offset(0.2f * s, 0.6f * s), size = Size(0.72f * s, 0.08f * s), cornerRadius = CornerRadius(0.04f * s))
         drawCircle(Headlight, radius = 0.028f * s, center = Offset(0.89f * s, 0.52f * s))
         drawRoundRect(Color.White.copy(alpha = 0.5f), topLeft = Offset(0.56f * s, 0.5f * s), size = Size(0.06f * s, 0.016f * s), cornerRadius = CornerRadius(0.01f * s))
     }
@@ -100,7 +101,7 @@ private fun DrawScope.foodBag(s: Float, accent: Color, wave: Float) {
     val body = Path().apply {
         moveTo(0.24f * s, 0.34f * s); lineTo(0.76f * s, 0.34f * s); lineTo(0.8f * s, 0.88f * s); lineTo(0.2f * s, 0.88f * s); close()
     }
-    drawPath(body, Brush.verticalGradient(listOf(KraftLight, Kraft, KraftDark), startY = 0.34f * s, endY = 0.88f * s))
+    drawPath(body, Kraft)
     // Pliegue superior
     drawRect(KraftDark.copy(alpha = 0.6f), topLeft = Offset(0.24f * s, 0.34f * s), size = Size(0.52f * s, 0.05f * s))
     // Sello
@@ -111,8 +112,6 @@ private fun DrawScope.foodBag(s: Float, accent: Color, wave: Float) {
 /** Caja de cartón en perspectiva con cinta del color de acento, que da un pequeño salto. */
 private fun DrawScope.parcel(s: Float, accent: Color, wave: Float) {
     val hop = -kotlin.math.abs(sin(wave * PI).toFloat()) * 0.05f * s
-    // Sombra
-    drawOval(Color.Black.copy(alpha = 0.25f), topLeft = Offset(0.24f * s, 0.86f * s), size = Size(0.56f * s, 0.06f * s))
     translate(top = hop) {
         val front = Path().apply { moveTo(0.18f * s, 0.42f * s); lineTo(0.56f * s, 0.5f * s); lineTo(0.56f * s, 0.88f * s); lineTo(0.18f * s, 0.8f * s); close() }
         val side = Path().apply { moveTo(0.56f * s, 0.5f * s); lineTo(0.84f * s, 0.4f * s); lineTo(0.84f * s, 0.78f * s); lineTo(0.56f * s, 0.88f * s); close() }
@@ -126,6 +125,13 @@ private fun DrawScope.parcel(s: Float, accent: Color, wave: Float) {
         // Etiqueta
         drawRect(Color.White.copy(alpha = 0.85f), topLeft = Offset(0.63f * s, 0.58f * s), size = Size(0.14f * s, 0.09f * s))
     }
+}
+
+/** Formas de la librería que hay detrás de cada ilustración; cambian con cada etapa del viaje o pedido. */
+internal fun tripShapes(type: TripInfo.Type) = when (type) {
+    TripInfo.Type.RIDE -> listOf(androidx.compose.material3.MaterialShapes.Cookie9Sided, androidx.compose.material3.MaterialShapes.Sunny, androidx.compose.material3.MaterialShapes.Cookie12Sided, androidx.compose.material3.MaterialShapes.Circle)
+    TripInfo.Type.FOOD -> listOf(androidx.compose.material3.MaterialShapes.Clover4Leaf, androidx.compose.material3.MaterialShapes.Cookie6Sided, androidx.compose.material3.MaterialShapes.Flower, androidx.compose.material3.MaterialShapes.Circle)
+    TripInfo.Type.PACKAGE -> listOf(androidx.compose.material3.MaterialShapes.Gem, androidx.compose.material3.MaterialShapes.Cookie4Sided, androidx.compose.material3.MaterialShapes.Pentagon, androidx.compose.material3.MaterialShapes.Circle)
 }
 
 /** Ilustración animada del viaje o pedido: coche, bolsa de comida o caja. */

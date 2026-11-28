@@ -3,6 +3,13 @@ package dev.jotnar.materialisland.i18n
 /** Diccionario inglés → español. Generado a partir de los textos de la app; claves idénticas al código. */
 internal object Es {
     val exact: Map<String, String> = hashMapOf(
+        "Starting the island" to "Iniciando la isla",
+        "Your island is active" to "Tu isla está activa",
+        "Turn on the permissions below and the island will appear around your camera." to "Activa los permisos de abajo y la isla aparecerá alrededor de tu cámara.",
+        "Paused from the quick settings tile. Nothing shows up until you resume it." to "En pausa desde el mosaico de ajustes rápidos. No aparecerá nada hasta que la reanudes.",
+        "Waiting for Android to start the service." to "Esperando a que Android inicie el servicio.",
+        "Music, calls, timers, rides and more show up around your camera." to "La música, las llamadas, los temporizadores, los viajes y más aparecen alrededor de tu cámara.",
+        "Pause" to "Pausar",
         "Sunrise" to "Amanecer",
         "Sunset" to "Atardecer",
         "Paused" to "En pausa",

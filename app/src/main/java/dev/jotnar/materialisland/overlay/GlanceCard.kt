@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -312,7 +311,7 @@ private fun Empty(icon: ImageVector, title: String, text: String, p: IslandPalet
 
 // ── Clima ─────────────────────────────────────────────────────────────
 
-/** Tarjeta de clima: lugar, estado y temperatura grande; debajo las próximas horas sobre un degradado. */
+/** Tarjeta de clima: lugar, estado y temperatura grande; debajo las próximas horas en un bloque del color del cielo. */
 @Composable
 private fun WeatherCard(data: Glance.Data, s: IslandSettings, p: IslandPalette) {
     val w = data.weather
@@ -326,8 +325,7 @@ private fun WeatherCard(data: Glance.Data, s: IslandSettings, p: IslandPalette) 
     val tint = skyTint(w.code, w.isDay)
     Column(
         Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(0f to Color.Transparent, 0.3f to Color.Transparent, 1f to tint))
-            .padding(start = Sp.edge + 4.dp, end = Sp.edge + 4.dp, top = Sp.edge + 2.dp, bottom = 30.dp),
+            .padding(start = Sp.edge + 4.dp, end = Sp.edge + 4.dp, top = Sp.edge + 2.dp, bottom = Sp.edge + 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             WeatherGlyph(w.code, w.isDay, 58.dp)
@@ -358,7 +356,10 @@ private fun WeatherCard(data: Glance.Data, s: IslandSettings, p: IslandPalette) 
         val sun = shown.firstOrNull()?.let { first -> w.sun.firstOrNull { it.time in (first.time - 3_600_000)..shown.last().time } }
         val minuteFmt = remember { java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), if (DateFormat.is24HourFormat(ctx)) "Hm" else "hm"), Locale.getDefault()) }
         val cols: List<Any> = (shown + listOfNotNull(sun)).sortedBy { if (it is Glance.Hour) it.time else (it as Glance.SunEvent).time }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(tint).padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             cols.forEach { c ->
                 if (c is Glance.SunEvent) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

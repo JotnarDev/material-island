@@ -58,7 +58,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -221,17 +222,17 @@ private fun HomeScreen(go: (Screen) -> Unit) {
     var showDisclosure by remember { mutableStateOf(false) }
     val btLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { perms = readPerms(ctx) }
 
+    val st = dev.jotnar.materialisland.data.SettingsStore.flow.collectAsStateWithLifecycle().value
     SettingsScaffold(
         title = "Material Island",
-        subtitle = if (running && listening) "Active" else "Setup needed",
+        subtitle = "v" + dev.jotnar.materialisland.BuildConfig.VERSION_NAME,
         onBack = null,
     ) {
-        IslandPreview()
+        HeroCard(perms, running && listening, st.paused)
         Spacer(Modifier.height(12.dp))
         DemoChips()
 
         // Versión nueva en GitHub: solo si el usuario lo eligió (se le pregunta una vez). En Play y F-Droid actualiza la tienda.
-        val st = dev.jotnar.materialisland.data.SettingsStore.flow.collectAsStateWithLifecycle().value
         if (dev.jotnar.materialisland.BuildConfig.SELF_UPDATE && !st.updateOptInAsked) {
             Spacer(Modifier.height(12.dp))
             UpdateOptInCard()
@@ -303,20 +304,6 @@ private fun HomeScreen(go: (Screen) -> Unit) {
             )
         }
 
-        // Isla en pausa desde el mosaico: aviso con botón para reanudar.
-        if (st.paused) {
-            Spacer(Modifier.height(12.dp))
-            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Island paused", style = MaterialTheme.typography.titleMedium)
-                        Text("The quick settings tile paused it. Tap to turn it back on.", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Button(onClick = { dev.jotnar.materialisland.data.SettingsStore.update { it.copy(paused = false) } }) { Text("Resume") }
-                }
-            }
-        }
         // Ofrecer el mosaico de ajustes rápidos (Android 13+ lo añade con un diálogo del sistema).
         if (allOk && !st.tileAdded && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             GroupTitle("Quick settings tile")
@@ -372,6 +359,98 @@ private fun HomeScreen(go: (Screen) -> Unit) {
             },
             onDismiss = { showDisclosure = false },
         )
+    }
+}
+
+// ── Momento héroe ─────────────────────────────────────────────────────
+
+/** Siguiente actividad de prueba que lanza "Try it" (va rotando por las más vistosas). */
+private val heroDemos = listOf(Demo.Type.MEDIA, Demo.Type.RIDE, Demo.Type.SPEAKER, Demo.Type.TIMER, Demo.Type.CALL, Demo.Type.ORDER)
+private var heroDemoIndex = 0
+
+/**
+ * El único momento héroe de la app (M3 Expressive: combinar forma, color, tipografía enfatizada y
+ * movimiento en lo más importante): el estado de la isla en un contenedor de 48 dp, la vista previa con
+ * formas de la librería y un grupo de botones estándar (el pulsado se ensancha y se vuelve cuadrado).
+ */
+@Composable
+private fun HeroCard(perms: Perms, live: Boolean, paused: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val allOk = perms.notifications && perms.accessibility
+    val title = when {
+        !allOk -> "Setup needed"
+        paused -> "Island paused"
+        !live -> "Starting the island"
+        else -> "Your island is active"
+    }
+    val body = when {
+        !allOk -> "Turn on the permissions below and the island will appear around your camera."
+        paused -> "Paused from the quick settings tile. Nothing shows up until you resume it."
+        !live -> "Waiting for Android to start the service."
+        else -> "Music, calls, timers, rides and more show up around your camera."
+    }
+    val calm = paused || !allOk
+    val container by androidx.compose.animation.animateColorAsState(
+        if (calm) scheme.secondaryContainer else scheme.primaryContainer, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "heroBg",
+    )
+    val onContainer = if (calm) scheme.onSecondaryContainer else scheme.onPrimaryContainer
+    Surface(shape = RoundedCornerShape(48.dp), color = container, contentColor = onContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(Modifier.padding(start = 8.dp, top = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.displaySmallEmphasized, modifier = Modifier.weight(1f))
+                if (allOk && !live && !paused) androidx.compose.material3.LoadingIndicator(Modifier.size(48.dp), color = onContainer)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(body, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 8.dp))
+            Spacer(Modifier.height(16.dp))
+            // Esquina interior proporcional (redondez óptica): 48 dp exterior − 16 dp de margen = 32 dp.
+            IslandPreview(height = 210.dp, corner = 32.dp, background = scheme.surfaceContainerHighest)
+            if (allOk) {
+                Spacer(Modifier.height(12.dp))
+                androidx.compose.material3.ButtonGroup(
+                    overflowIndicator = { androidx.compose.material3.ButtonGroupDefaults.OverflowIndicator(it) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    customItem(
+                        buttonGroupContent = {
+                            val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                            androidx.compose.material3.ToggleButton(
+                                checked = paused,
+                                onCheckedChange = { p -> dev.jotnar.materialisland.data.SettingsStore.update { it.copy(paused = p) } },
+                                modifier = Modifier.weight(1f).height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight).animateWidth(src),
+                                shapes = androidx.compose.material3.ToggleButtonDefaults.shapesFor(androidx.compose.material3.ButtonDefaults.MediumContainerHeight),
+                                colors = androidx.compose.material3.ToggleButtonDefaults.colors(
+                                    containerColor = scheme.primary, contentColor = scheme.onPrimary,
+                                    checkedContainerColor = scheme.tertiary, checkedContentColor = scheme.onTertiary,
+                                ),
+                                interactionSource = src,
+                            ) {
+                                Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(if (paused) "Resume" else "Pause", style = MaterialTheme.typography.titleMedium)
+                            }
+                        },
+                        menuContent = {},
+                    )
+                    customItem(
+                        buttonGroupContent = {
+                            val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                            Button(
+                                onClick = {
+                                    Demo.run(heroDemos[heroDemoIndex % heroDemos.size]); heroDemoIndex++
+                                },
+                                shapes = androidx.compose.material3.ButtonDefaults.shapesFor(androidx.compose.material3.ButtonDefaults.MediumContainerHeight),
+                                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = scheme.surfaceBright, contentColor = scheme.onSurface),
+                                modifier = Modifier.weight(1f).height(androidx.compose.material3.ButtonDefaults.MediumContainerHeight).animateWidth(src),
+                                enabled = !paused,
+                                interactionSource = src,
+                            ) { Text("Try it", style = MaterialTheme.typography.titleMedium) }
+                        },
+                        menuContent = {},
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -435,7 +514,11 @@ internal fun RestrictedCard(onUnblock: () -> Unit) {
 
 /** Réplica de la isla real dentro de un "teléfono" de mentira; refleja lo mismo que el overlay. */
 @Composable
-fun IslandPreview(height: androidx.compose.ui.unit.Dp = 250.dp) {
+fun IslandPreview(
+    height: androidx.compose.ui.unit.Dp = 250.dp,
+    corner: androidx.compose.ui.unit.Dp = 32.dp,
+    background: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+) {
     val ctx = LocalContext.current
     val state by IslandStore.state.collectAsStateWithLifecycle()
     val unread by IslandStore.unread.collectAsStateWithLifecycle()
@@ -445,19 +528,26 @@ fun IslandPreview(height: androidx.compose.ui.unit.Dp = 250.dp) {
     val scheme = MaterialTheme.colorScheme
 
     BoxWithConstraints(
-        Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(36.dp))
-            .background(Brush.verticalGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer, scheme.secondaryContainer))),
+        Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(corner)).background(background),
     ) {
         val geo = realGeo.copy(widthDp = maxWidth.value, holeCenterXDp = maxWidth.value / 2f, holeCenterYDp = 24f)
+        // Fondo plano con tres formas de la librería que hacen morph cada vez que cambia la actividad.
+        val k = state.primary?.kind?.ordinal ?: 0
+        val dark = background.luminance() < 0.4f
+        val deco = if (dark) listOf(scheme.onPrimaryContainer, scheme.primaryContainer, scheme.tertiaryContainer)
+        else listOf(scheme.primaryContainer, scheme.secondaryContainer, scheme.tertiaryContainer)
+        dev.jotnar.materialisland.overlay.ShapeBackdrop(PreviewShapes, k, deco[0], Modifier.size(170.dp).offset(x = (-50).dp, y = height - 110.dp)) {}
+        dev.jotnar.materialisland.overlay.ShapeBackdrop(PreviewShapes, k + 3, deco[1], Modifier.size(120.dp).align(Alignment.TopEnd).offset(x = 40.dp, y = (-30).dp)) {}
+        dev.jotnar.materialisland.overlay.ShapeBackdrop(PreviewShapes, k + 5, deco[2], Modifier.size(84.dp).align(Alignment.BottomEnd).offset(x = (-70).dp, y = 34.dp)) {}
         // Cámara "de mentira" (en el teléfono real, la isla en reposo la tapa exactamente).
         Box(
             Modifier.padding(top = (24f - geo.holeDiameterDp / 2).dp).align(Alignment.TopCenter)
                 .size(geo.holeDiameterDp.dp).clip(RoundedCornerShape(50)).background(Color.Black),
         )
-        Text(
-            "Preview", style = MaterialTheme.typography.labelLarge, color = scheme.onPrimaryContainer.copy(alpha = 0.6f),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp),
-        )
+        Surface(
+            shape = RoundedCornerShape(8.dp), color = Color.Black.copy(alpha = 0.55f), contentColor = Color.White,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+        ) { Text("Preview", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) }
         val primary = state.primary
         val ui = IslandUi(state, expanded = expandedId != null && expandedId == primary?.id, hidden = false, unread = unread)
         IslandView(
@@ -490,6 +580,15 @@ fun IslandPreview(height: androidx.compose.ui.unit.Dp = 250.dp) {
     }
 }
 
+private val PreviewShapes by lazy {
+    listOf(
+        androidx.compose.material3.MaterialShapes.Cookie12Sided, androidx.compose.material3.MaterialShapes.Clover4Leaf,
+        androidx.compose.material3.MaterialShapes.Sunny, androidx.compose.material3.MaterialShapes.Cookie9Sided,
+        androidx.compose.material3.MaterialShapes.Flower, androidx.compose.material3.MaterialShapes.SoftBurst,
+        androidx.compose.material3.MaterialShapes.Pentagon, androidx.compose.material3.MaterialShapes.Puffy,
+    )
+}
+
 @Composable
 private fun DemoChips() {
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceBright) {
@@ -502,9 +601,10 @@ private fun DemoChips() {
             Spacer(Modifier.height(12.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Demo.Type.entries.forEach { t ->
-                    FilledTonalButton(onClick = { Demo.run(t) }) { Text(t.label) }
+                    // Botones Expressive: se vuelven más cuadrados al pulsarlos.
+                    FilledTonalButton(onClick = { Demo.run(t) }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(t.label) }
                 }
-                OutlinedButton(onClick = { Demo.clear() }) {
+                OutlinedButton(onClick = { Demo.clear() }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) {
                     Icon(Icons.Rounded.ClearAll, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Clear")
                 }
             }
