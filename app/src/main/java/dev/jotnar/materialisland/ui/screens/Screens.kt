@@ -477,11 +477,14 @@ fun AboutScreen(onBack: () -> Unit, onSetup: () -> Unit = {}) {
                 }
             })
         }
-        GroupTitle("Support")
-        dev.jotnar.materialisland.ui.KofiCard()
+        // Play no admite enlaces a donaciones externas: la variante con anuncios no muestra Ko-fi.
+        if (!dev.jotnar.materialisland.ads.Ads.ENABLED) {
+            GroupTitle("Support")
+            dev.jotnar.materialisland.ui.KofiCard()
+        }
         val act = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
         if (dev.jotnar.materialisland.ads.Ads.hasPrivacyOptions() && act != null) {
-            Spacer(Modifier.height(12.dp))
+            if (dev.jotnar.materialisland.ads.Ads.ENABLED) GroupTitle("Privacy") else Spacer(Modifier.height(12.dp))
             Group({
                 dev.jotnar.materialisland.ui.NavRow("Ad privacy choices", "Change what you agreed to for ads", Icons.Rounded.PrivacyTip) {
                     dev.jotnar.materialisland.ads.Ads.privacyOptions(act)
