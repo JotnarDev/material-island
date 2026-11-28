@@ -8,6 +8,9 @@
 <li><b>Descargas</b> y otras notificaciones de progreso</li>
 <li><b>Carga:</b> un anillo ondulado y una tarjeta con tiempo restante, velocidad y temperatura</li>
 <li><b>Códigos de verificación:</b> cópialos con un toque</li>
+<li><b>Viajes y pedidos:</b> hora de llegada, ruta por etapas, conductor y matrícula (Uber, DiDi, Rappi, DoorDash, Amazon y más)</li>
+<li><b>Bluetooth:</b> audífonos, auriculares, parlantes y laptops con su batería</li>
+<li><b>Punto de privacidad</b> mientras se usa la cámara o el micrófono</li>
 <li><b>Chats sin leer</b> como burbujas junto a la cámara</li>
 <li><b>At a glance</b> (opcional): tiempo, próximo evento del calendario, marcadores en vivo y alertas</li>
 <li><b>Accesos directos:</b> toca la cámara en reposo para abrir los que elijas</li>
@@ -15,7 +18,9 @@
 
 <p><b>A tu gusto</b></p>
 <ul>
-<li>Dos estilos de apertura: <i>Morph</i> o <i>Gota líquida</i></li>
+<li>Tres estilos de apertura: <i>Transformar</i>, <i>Gota líquida</i> y <i>Barra líquida</i>, una barra de estado al estilo Pixel de borde a borde que se recoge en la cámara. Tú eliges qué muestra: velocidad de red, temperatura de la batería, RAM y más</li>
+<li>Un mosaico de ajustes rápidos para pausar o reanudar la isla</li>
+<li>En español e inglés, con una guía de configuración paso a paso</li>
 <li>Calibración del tamaño y la posición para tu cámara</li>
 <li>Gestos: toque, pulsación larga y deslizamiento</li>
 <li>Elige qué apps y qué actividades usan la isla</li>

@@ -90,6 +90,9 @@ private val Num = TextStyle(fontFeatureSettings = "tnum")
 
 // ── Mini píldora a la derecha de la cámara ───────────────────────────
 
+/** Margen táctil invisible alrededor del icono de At a glance (la isla lo descuenta al colocarlo). */
+internal val GLANCE_TOUCH_PAD = 8.dp
+
 /**
  * La vista elegida en pequeño (clima: icono y grados; deportes: marcador; bolsa: variación; alertas: cuántas).
  * Deslizar de lado cambia de vista; tocar abre esa vista debajo.
@@ -100,16 +103,22 @@ internal fun GlanceChip(ui: IslandUi, h: Dp, cb: IslandCallbacks, modifier: Modi
     val data = ui.glanceData
     val live = data.liveGame != null
     var drag by remember { mutableFloatStateOf(0f) }
-    Box(modifier) {
+    // Los gestos van en una caja con un margen invisible de GLANCE_TOUCH_PAD: es exactamente la zona que recibe
+    // toques (antes el margen recibía el toque pero ningún gesto lo atendía y el deslizamiento se perdía).
+    Box(
+        modifier
+            .pointerInput(Unit) { detectTapGestures { cb.onGlanceTap() } }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragStart = { drag = 0f },
+                    onDragCancel = { drag = 0f },
+                    onDragEnd = { if (abs(drag) > 8.dp.toPx()) cb.onGlanceSwipe(if (drag < 0) 1 else -1) },
+                ) { c, d -> c.consume(); drag += d }
+            }
+            .padding(GLANCE_TOUCH_PAD),
+    ) {
         Box(
-            Modifier.height(h).widthIn(min = h).clip(CircleShape).background(Color.Black)
-                .pointerInput(Unit) { detectTapGestures { cb.onGlanceTap() } }
-                .pointerInput(Unit) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { drag = 0f },
-                        onDragEnd = { if (abs(drag) > 14.dp.toPx()) cb.onGlanceSwipe(if (drag < 0) 1 else -1) },
-                    ) { c, d -> c.consume(); drag += d }
-                },
+            Modifier.height(h).widthIn(min = h).clip(CircleShape).background(Color.Black),
             contentAlignment = Alignment.Center,
         ) {
             AnimatedContent(

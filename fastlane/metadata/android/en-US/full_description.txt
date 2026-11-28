@@ -8,6 +8,9 @@
 <li><b>Downloads</b> and other progress notifications</li>
 <li><b>Charging:</b> a wavy ring and a card with time to full, speed and temperature</li>
 <li><b>Verification codes:</b> copy the code with one tap</li>
+<li><b>Rides and deliveries:</b> arrival time, route with stages, driver and plate (Uber, DiDi, Rappi, DoorDash, Amazon and more)</li>
+<li><b>Bluetooth:</b> earbuds, headphones, speakers and laptops with their battery</li>
+<li><b>Privacy dot</b> while the camera or microphone is in use</li>
 <li><b>Unread chats</b> as small bubbles next to the camera</li>
 <li><b>At a glance</b> (optional): weather, next calendar event, live sports scores and alerts</li>
 <li><b>Shortcuts:</b> tap the camera at rest to open a card with the shortcuts you choose</li>
@@ -15,7 +18,9 @@
 
 <p><b>Make it yours</b></p>
 <ul>
-<li>Two open styles: <i>Morph</i>, or <i>Liquid drop</i>, where a drop stretches off the camera and opens</li>
+<li>Three open styles: <i>Morph</i>; <i>Liquid drop</i>, where a drop stretches off the camera and opens; and <i>Liquid bar</i>, a Pixel-style status bar from edge to edge that shrinks into the camera. You pick what it shows: network speed, battery temperature, RAM and more</li>
+<li>A Quick Settings tile to pause or resume the island</li>
+<li>In English and Spanish, with a step-by-step setup guide</li>
 <li>Size and position calibration for your camera hole</li>
 <li>Gestures: tap, long press and swipe actions</li>
 <li>Choose which apps and which activities can use the island</li>

@@ -8,13 +8,18 @@ Qué aparece en la isla
 • Descargas y otras notificaciones de progreso
 • Carga: un anillo ondulado y una tarjeta con tiempo restante, velocidad y temperatura
 • Códigos de verificación: cópialos con un toque
+• Viajes y pedidos: hora de llegada, ruta por etapas, conductor y matrícula (Uber, DiDi, Rappi, DoorDash, Amazon y más)
+• Bluetooth: audífonos, auriculares, parlantes y laptops con su batería
+• Punto de privacidad mientras se usa la cámara o el micrófono
 • Chats sin leer como burbujas junto a la cámara
 • At a glance (opcional): tiempo, próximo evento del calendario, marcadores en vivo y alertas
 • Accesos directos: toca la cámara en reposo para abrir los que elijas
 
 A tu gusto
 
-• Dos estilos de apertura: Morph o Gota líquida
+• Tres estilos de apertura: Transformar, Gota líquida y Barra líquida, una barra de estado al estilo Pixel de borde a borde que se recoge en la cámara. Tú eliges qué muestra: velocidad de red, temperatura de la batería, RAM y más
+• Un mosaico de ajustes rápidos para pausar o reanudar la isla
+• En español e inglés, con una guía de configuración paso a paso
 • Calibración del tamaño y la posición para tu cámara
 • Gestos: toque, pulsación larga y deslizamiento
 • Elige qué apps y qué actividades usan la isla

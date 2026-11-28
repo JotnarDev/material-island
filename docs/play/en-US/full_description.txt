@@ -8,13 +8,18 @@ What shows up in the island
 • Downloads and other progress notifications
 • Charging: a wavy ring and a card with time to full, speed and temperature
 • Verification codes: copy the code with one tap
+• Rides and deliveries: arrival time, route with stages, driver and plate (Uber, DiDi, Rappi, DoorDash, Amazon and more)
+• Bluetooth: earbuds, headphones, speakers and laptops with their battery
+• Privacy dot while the camera or microphone is in use
 • Unread chats as small bubbles next to the camera
 • At a glance (optional): weather, next calendar event, live sports scores and alerts
 • Shortcuts: tap the camera at rest to open a card with the shortcuts you choose
 
 Make it yours
 
-• Two open styles: Morph, or Liquid drop, where a drop stretches off the camera and opens
+• Three open styles: Morph; Liquid drop, where a drop stretches off the camera and opens; and Liquid bar, a Pixel-style status bar from edge to edge that shrinks into the camera. You pick what it shows: network speed, battery temperature, RAM and more
+• A Quick Settings tile to pause or resume the island
+• In English and Spanish, with a step-by-step setup guide
 • Size and position calibration for your camera hole
 • Gestures: tap, long press and swipe actions
 • Choose which apps and which activities can use the island

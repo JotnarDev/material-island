@@ -452,7 +452,9 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
     val showBubbles = ui.unread.isNotEmpty() && (mode == Mode.REST || mode == Mode.COMPACT)
     val bubblesTouchable = showBubbles && bubblesIn.value == 0f
     var glanceRect by remember { mutableStateOf<Rect?>(null) }
-    val showGlance = ui.glanceOn && (mode == Mode.REST || mode == Mode.COMPACT)
+    // En Morph la píldora con actividad empuja el icono hacia los iconos de estado de Android: solo en reposo.
+    // En gota y barra se queda junto a la cámara, así que también se ve con una actividad.
+    val showGlance = ui.glanceOn && (mode == Mode.REST || (mode == Mode.COMPACT && drop))
     val glanceTouchable = showGlance && bubblesIn.value == 0f
 
     val secondary = ui.state.secondary
@@ -476,7 +478,8 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
             if (touchMain && mainRect != Rect.Zero) add(mainRect.inflate(m).toAndroid())
             if (showSat) satRect?.let { add(it.inflate(m).toAndroid()) }
             if (bubblesTouchable) bubblesRect?.let { add(it.inflate(m).toAndroid()) }
-            if (glanceTouchable) glanceRect?.let { add(it.inflate(m).toAndroid()) }
+            // El icono ya trae su margen táctil dentro (GLANCE_TOUCH_PAD).
+            if (glanceTouchable) glanceRect?.let { add(it.toAndroid()) }
         }
         cb.onBounds(rects)
     }
@@ -709,7 +712,8 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                 }
                 if (gl != null && gl.width > 0) {
                     val satW = if (!drop && sat != null && sat.width > 0) sat.width + gapPx else 0
-                    val gx = (if (drop) cx + camR else x + main.width + satW) + gapPx
+                    // Se descuenta el margen táctil para que el icono visible quede donde estaba.
+                    val gx = (if (drop) cx + camR else x + main.width + satW) + gapPx - GLANCE_TOUCH_PAD.roundToPx()
                     placeSide(gl, gx, cx)
                 }
             }
