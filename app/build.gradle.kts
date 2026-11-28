@@ -70,6 +70,7 @@ android {
             // IDs de PRUEBA de AdMob. Antes de publicar en Play, cambiarlos por los de tu cuenta de AdMob.
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"ca-app-pub-3940256099942544/9257395921\"")
         }
     }
 
@@ -114,4 +115,6 @@ dependencies {
     // Solo en la versión de Play: anuncios en ajustes y el consentimiento (RGPD) de Google.
     "playImplementation"("com.google.android.gms:play-services-ads:25.5.0")
     "playImplementation"("com.google.android.ump:user-messaging-platform:4.0.0")
+    // Compra única «Quitar anuncios» (producto remove_ads en Play Console).
+    "playImplementation"("com.android.billingclient:billing-ktx:8.0.0")
 }

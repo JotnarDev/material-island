@@ -14,3 +14,10 @@ object Ads {
 
 @Composable
 fun SettingsAd(modifier: Modifier = Modifier) = Unit
+
+/** Sin anuncios no hay nada que quitar. */
+@Composable
+fun RemoveAdsCard(modifier: Modifier = Modifier) = Unit
+
+@Composable
+fun RemoveAdsSection() = Unit

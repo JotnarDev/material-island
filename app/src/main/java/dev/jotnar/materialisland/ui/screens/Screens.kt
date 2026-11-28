@@ -455,7 +455,7 @@ fun AboutScreen(onBack: () -> Unit, onSetup: () -> Unit = {}) {
                 Text(
                     dev.jotnar.materialisland.i18n.tr("A dynamic island in the Pixel style: Material You, Material 3 Expressive shapes and springs.") + "\n\n" +
                         dev.jotnar.materialisland.i18n.tr(if (dev.jotnar.materialisland.ads.Ads.ENABLED) {
-                            "The island never shows ads and never tracks you. The settings screens show ads from Google AdMob, which may use your advertising ID if you agree. " +
+                            "The island never shows ads and never tracks you. The settings screens show ads from Google AdMob, which may use your advertising ID if you agree, and you can remove them with a single purchase. " +
                                 "Only At a glance, if you turn it on, downloads weather and scores."
                         } else {
                             "Nothing leaves the phone. Only At a glance, if you turn it on, downloads weather and scores, and the app can check GitHub for new versions. No account, no ads, no tracking."
@@ -482,6 +482,7 @@ fun AboutScreen(onBack: () -> Unit, onSetup: () -> Unit = {}) {
             GroupTitle("Support")
             dev.jotnar.materialisland.ui.KofiCard()
         }
+        dev.jotnar.materialisland.ads.RemoveAdsSection()
         val act = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
         if (dev.jotnar.materialisland.ads.Ads.hasPrivacyOptions() && act != null) {
             if (dev.jotnar.materialisland.ads.Ads.ENABLED) GroupTitle("Privacy") else Spacer(Modifier.height(12.dp))

@@ -3,6 +3,17 @@ package dev.jotnar.materialisland.i18n
 /** Diccionario inglés → español. Generado a partir de los textos de la app; claves idénticas al código. */
 internal object Es {
     val exact: Map<String, String> = hashMapOf(
+        "Remove the ads from the settings screens with a single purchase. The island itself never shows ads." to "Quita los anuncios de las pantallas de ajustes con una única compra. La isla nunca muestra anuncios.",
+        "Not now" to "Ahora no",
+        "Ads" to "Anuncios",
+        "Ads removed" to "Anuncios quitados",
+        "Thank you for supporting Material Island" to "Gracias por apoyar Material Island",
+        "Purchase pending" to "Compra pendiente",
+        "The ads go away as soon as Google Play confirms the payment" to "Los anuncios desaparecen en cuanto Google Play confirme el pago",
+        "Remove ads" to "Quitar anuncios",
+        "Not available right now" to "No disponible ahora mismo",
+        "Restore purchase" to "Restaurar compra",
+        "Already bought it on another phone?" to "¿Ya la compraste en otro teléfono?",
         "Starting the island" to "Iniciando la isla",
         "Your island is active" to "Tu isla está activa",
         "Turn on the permissions below and the island will appear around your camera." to "Activa los permisos de abajo y la isla aparecerá alrededor de tu cámara.",
@@ -422,7 +433,7 @@ internal object Es {
         "The clipboard doesn't contain valid settings" to "El portapapeles no contiene ajustes válidos",
         "The clock is always there. Processor usage can't be shown: Android doesn't let apps read it." to "La hora siempre está. El uso del procesador no se puede mostrar: Android no deja que las apps lo lean.",
         "The download doesn't match the release checksum" to "La descarga no coincide con la suma de verificación de la release",
-        "The island never shows ads and never tracks you. The settings screens show ads from Google AdMob, which may use your advertising ID if you agree. Only At a glance, if you turn it on, downloads weather and scores." to "La isla nunca muestra anuncios ni te rastrea. Las pantallas de ajustes muestran anuncios de Google AdMob, que puede usar tu ID de publicidad si aceptas. Solo At a glance, si lo activas, descarga el tiempo y los marcadores.",
+        "The island never shows ads and never tracks you. The settings screens show ads from Google AdMob, which may use your advertising ID if you agree, and you can remove them with a single purchase. Only At a glance, if you turn it on, downloads weather and scores." to "La isla nunca muestra anuncios ni te rastrea. Las pantallas de ajustes muestran anuncios de Google AdMob, que puede usar tu ID de publicidad si aceptas, y puedes quitarlos con una única compra. Solo At a glance, si lo activas, descarga el tiempo y los marcadores.",
         "The music card takes the album's color" to "La tarjeta de música toma el color del álbum",
         "The release has no APK" to "La release no tiene APK",
         "Thickness" to "Grosor",
@@ -495,6 +506,8 @@ internal object Es {
     /** Frases con datos variables: `{}` es un hueco (se traduce también). */
     val templates: List<Pair<String, String>> = listOf(
         "{} in use" to "{} en uso",
+        "Remove ads · {}" to "Quitar anuncios · {}",
+        "One-time purchase · {}" to "Compra única · {}",
         "{} min left" to "quedan {} min",
         "in {} min" to "en {} min",
         "in {} h" to "en {} h",

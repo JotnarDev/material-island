@@ -231,6 +231,8 @@ private fun HomeScreen(go: (Screen) -> Unit) {
         HeroCard(perms, running && listening, st.paused)
         Spacer(Modifier.height(12.dp))
         DemoChips()
+        // Solo Play: tras unos días, sugiere la compra para quitar los anuncios (no hace nada en las versiones libres).
+        dev.jotnar.materialisland.ads.RemoveAdsCard()
 
         // Versión nueva en GitHub: solo si el usuario lo eligió (se le pregunta una vez). En Play y F-Droid actualiza la tienda.
         if (dev.jotnar.materialisland.BuildConfig.SELF_UPDATE && !st.updateOptInAsked) {
