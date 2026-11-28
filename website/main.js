@@ -39,11 +39,11 @@ const HERO = [
 
 const ACTS = [
   {img:'music-expanded', shape:'cookie9', en:['Music','Album colour, wavy progress, controls'], es:['Música','Color de la carátula, progreso ondulado, controles']},
-  {img:'call-expanded', shape:'clover4', en:['Calls','Answer, hang up, mute, speaker'], es:['Llamadas','Contestar, colgar, silenciar, altavoz']},
-  {img:'timer-expanded', shape:'sunny', en:['Timers','Countdown with pause and add a minute'], es:['Temporizadores','Cuenta atrás con pausa y +1 minuto']},
+  {img:'media/call.webp', shape:'clover4', en:['Calls','Answer, hang up, mute, speaker'], es:['Llamadas','Contestar, colgar, silenciar, altavoz']},
+  {img:'media/timer.webp', shape:'sunny', en:['Timers','Countdown with pause and add a minute'], es:['Temporizadores','Cuenta atrás con pausa y +1 minuto']},
   {img:'nav-expanded', shape:'gem', en:['Navigation','Next turn and distance from Maps'], es:['Navegación','Próximo giro y distancia desde Maps']},
-  {img:'msg-expanded', shape:'cookie6', en:['Messages','Reply without leaving the app'], es:['Mensajes','Responde sin salir de la app']},
-  {img:'ride-expanded', shape:'cookie12', en:['Rides','Driver, car and arrival time'], es:['Viajes','Conductor, coche y hora de llegada']},
+  {img:'media/message.webp', shape:'cookie6', en:['Messages','Reply without leaving the app'], es:['Mensajes','Responde sin salir de la app']},
+  {img:'media/ride.webp', shape:'cookie12', en:['Rides','Driver, car and arrival time'], es:['Viajes','Conductor, coche y hora de llegada']},
   {img:'delivery-expanded', shape:'flower', en:['Food orders','From the kitchen to your door'], es:['Pedidos','De la cocina a tu puerta']},
   {img:'package-expanded', shape:'pentagon', en:['Packages','Every stage of the shipment'], es:['Paquetes','Cada etapa del envío']},
   {img:'buds-expanded', shape:'cookie4', en:['Earbuds','Battery of each bud and the case'], es:['Auriculares','Batería de cada auricular y del estuche']},
@@ -52,7 +52,7 @@ const ACTS = [
 ];
 
 const STYLES = {
-  morph:{img:'media/call.webp', en:'The camera ring stretches into the island and back with one expressive spring. The default, and the calmest.', es:'El aro de la cámara se estira hasta ser la isla y vuelve con un solo muelle expresivo. La opción por defecto y la más tranquila.'},
+  morph:{img:'media/morph.webp', en:'The camera ring stretches into the island and back with one expressive spring. The default, and the calmest.', es:'El aro de la cámara se estira hasta ser la isla y vuelve con un solo muelle expresivo. La opción por defecto y la más tranquila.'},
   drop:{img:'media/liquid-drop.webp', en:'A drop pulls away from the camera on a liquid neck, falls, bounces and opens into the island below it.', es:'Una gota se separa de la cámara con un cuello líquido, cae, rebota y se abre en la isla, justo debajo.'},
   bar:{img:'img/liquid-bar.png', en:'The camera melts sideways into a bar that stays joined to it, like a drop of ink spreading along the edge.', es:'La cámara se derrite hacia los lados en una barra que sigue unida a ella, como una gota de tinta que se extiende por el borde.'},
 };
@@ -151,7 +151,7 @@ function buildActs(){
 function selectAct(i){ actSel=i; document.querySelectorAll('#actList button').forEach((b,j)=>b.setAttribute('aria-selected', j===i)); showAct(i); }
 function showAct(i, instant){
   const img=$('#actImg'), a=ACTS[i];
-  const swap=()=>{ img.src=`img/${a.img}.png`; img.alt=a[lang][0]+' — '+a[lang][1]; $('#actCap').textContent=a[lang][1]+'.'; img.classList.remove('out'); };
+  const swap=()=>{ img.src = a.img.includes('/') ? a.img : `img/${a.img}.png`; img.alt=a[lang][0]+' — '+a[lang][1]; $('#actCap').textContent=a[lang][1]+'.'; img.classList.remove('out'); };
   if (instant||reduce) return swap();
   img.classList.add('out'); setTimeout(swap,180);
 }
