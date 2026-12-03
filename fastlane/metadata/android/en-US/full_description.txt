@@ -20,7 +20,7 @@
 <ul>
 <li>Three open styles: <i>Morph</i>; <i>Liquid drop</i>, where a drop stretches off the camera and opens; and <i>Liquid bar</i>, a Pixel-style status bar from edge to edge that shrinks into the camera. You pick what it shows: network speed, battery temperature, RAM and more</li>
 <li>A Quick Settings tile to pause or resume the island</li>
-<li>In English and Spanish, with a step-by-step setup guide</li>
+<li>In English, Spanish and Brazilian Portuguese, with a step-by-step setup guide</li>
 <li>Size and position calibration for your camera hole</li>
 <li>Gestures: tap, long press and swipe actions</li>
 <li>Choose which apps and which activities can use the island</li>

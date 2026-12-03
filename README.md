@@ -121,7 +121,7 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 And also:
 
 - **Three open styles.** *Morph* stretches the camera hole into a pill, *Liquid drop* drips the island out of the camera, and *Liquid bar* covers the status bar edge to edge with a Pixel-style clock, battery, signal and the items you pick (network speed, temperature, RAM…), then shrinks into the camera when something happens.
-- **English and Spanish.** Follows the phone's language, or pick it for the app alone in Android's settings.
+- **English, Spanish and Brazilian Portuguese.** Follows the phone's language, or pick it for the app alone in Android's settings.
 - **Setup guide.** A short wizard on first launch walks you through each permission.
 - **Island first.** Turns off the system's pop-up notifications so the island is the only alert surface. They come back by themselves if the island stops.
 - A **second activity** sits next to the island as a small bubble. Tap it to swap.

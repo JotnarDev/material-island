@@ -18,33 +18,45 @@ import java.util.Locale
 
 /**
  * Traducción de la interfaz. El código está escrito en inglés; si el idioma del teléfono (o el idioma de la
- * app elegido en Ajustes de Android) es español, cada texto que se dibuja pasa por [tr]:
- *  1. coincidencia exacta en [Es.exact];
- *  2. si no, plantillas con huecos `{}` en [Es.templates] (los huecos también se traducen).
+ * app elegido en Ajustes de Android) es español ([Es]) o portugués ([PtBr]), cada texto que se dibuja pasa por [tr]:
+ *  1. coincidencia exacta en el diccionario `exact`;
+ *  2. si no, plantillas con huecos `{}` en `templates` (los huecos también se traducen).
  * Lo que no está en el diccionario (nombres de apps, títulos de notificaciones...) se deja igual.
  */
 object Tr {
     @Volatile private var lang: String = Locale.getDefault().language
-    val spanish: Boolean get() = lang == "es"
+
+    private class Dict(val exact: Map<String, String>, templates: List<Pair<String, String>>) {
+        val templates: List<Pair<Regex, String>> by lazy {
+            templates.map { (en, to) ->
+                val parts = en.split("{}")
+                Regex("^" + parts.joinToString("(.+?)") { Regex.escape(it) } + "$") to to
+            }
+        }
+    }
+
+    private val es by lazy { Dict(Es.exact, Es.templates) }
+    private val pt by lazy { Dict(PtBr.exact, PtBr.templates) }
+
+    /** Diccionario del idioma actual, o null para inglés. El portugués de Portugal usa también el de Brasil. */
+    private val dict: Dict? get() = when (lang) {
+        "es" -> es
+        "pt" -> pt
+        else -> null
+    }
 
     /** Lee el idioma de la configuración de la app (incluye el idioma elegido solo para esta app). */
     fun update(config: android.content.res.Configuration) {
         lang = config.locales.get(0)?.language ?: Locale.getDefault().language
     }
 
-    private val templates: List<Pair<Regex, String>> by lazy {
-        Es.templates.map { (en, es) ->
-            val parts = en.split("{}")
-            Regex("^" + parts.joinToString("(.+?)") { Regex.escape(it) } + "$") to es
-        }
-    }
-
     fun tr(s: String): String {
-        if (!spanish || s.isEmpty()) return s
-        Es.exact[s]?.let { return it }
-        for ((re, es) in templates) {
+        val d = dict
+        if (d == null || s.isEmpty()) return s
+        d.exact[s]?.let { return it }
+        for ((re, to) in d.templates) {
             val m = re.matchEntire(s) ?: continue
-            var out = es
+            var out = to
             for (g in m.groupValues.drop(1)) out = out.replaceFirst("{}", tr(g))
             return out
         }

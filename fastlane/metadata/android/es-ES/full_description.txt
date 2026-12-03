@@ -20,7 +20,7 @@
 <ul>
 <li>Tres estilos de apertura: <i>Transformar</i>, <i>Gota líquida</i> y <i>Barra líquida</i>, una barra de estado al estilo Pixel de borde a borde que se recoge en la cámara. Tú eliges qué muestra: velocidad de red, temperatura de la batería, RAM y más</li>
 <li>Un mosaico de ajustes rápidos para pausar o reanudar la isla</li>
-<li>En español e inglés, con una guía de configuración paso a paso</li>
+<li>En español, inglés y portugués de Brasil, con una guía de configuración paso a paso</li>
 <li>Calibración del tamaño y la posición para tu cámara</li>
 <li>Gestos: toque, pulsación larga y deslizamiento</li>
 <li>Elige qué apps y qué actividades usan la isla</li>

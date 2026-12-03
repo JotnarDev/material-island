@@ -113,7 +113,7 @@ respeta No molestar y vibra con las primitivas hápticas del Pixel.
 
 Tres estilos de apertura: *Estirar* (el agujero de la cámara se estira en una píldora), *Gota líquida* y *Barra líquida*
 (una barra negra de borde a borde con hora, batería, señal y lo que elijas —velocidad de red, temperatura, RAM…— que se recoge
-en la cámara cuando pasa algo). La app está en inglés y español (sigue el idioma del teléfono o se elige solo para la app) y trae
+en la cámara cuando pasa algo). La app está en inglés, español y portugués de Brasil (sigue el idioma del teléfono o se elige solo para la app) y trae
 una guía de configuración paso a paso al abrirla por primera vez.
 
 ## Mapa del código
