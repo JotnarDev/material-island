@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.res.Configuration
 import android.view.accessibility.AccessibilityEvent
 import dev.jotnar.materialisland.core.IslandStore
+import dev.jotnar.materialisland.core.ShizukuBridge
 import dev.jotnar.materialisland.core.SystemHeadsUp
 import dev.jotnar.materialisland.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +27,9 @@ class IslandAccessibilityService : AccessibilityService() {
     private var privacy: dev.jotnar.materialisland.core.PrivacyMonitor? = null
     private var privacyJob: Job? = null
     private var headsUpJob: Job? = null
+    private var iconsJob: Job? = null
+    /** Si la isla ocultó los iconos de Android, para devolverlos al apagarse. */
+    private var iconsHidden = false
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -41,6 +45,21 @@ class IslandAccessibilityService : AccessibilityService() {
             SettingsStore.flow.map { it.islandIsPrimary && !it.paused }.distinctUntilChanged().collect { primary ->
                 SystemHeadsUp.setEnabled(this@IslandAccessibilityService, !primary)
             }
+        }
+        // Iconos de notificaciones de Android: se ocultan con Shizuku y se vuelven a ocultar cada vez que Shizuku
+        // arranca (el ajuste del sistema se pierde al reiniciar). Si Shizuku no está, no se toca nada.
+        iconsJob = CoroutineScope(Dispatchers.Main).launch {
+            kotlinx.coroutines.flow.combine(
+                SettingsStore.flow.map { it.hideSystemNotificationIcons && !it.paused },
+                ShizukuBridge.state,
+            ) { hide, st -> hide to (st == ShizukuBridge.State.READY) }
+                .distinctUntilChanged()
+                .collect { (hide, ready) ->
+                    if (!ready) return@collect
+                    if (hide || iconsHidden) {
+                        if (ShizukuBridge.setSystemNotificationIcons(hide)) iconsHidden = hide
+                    }
+                }
         }
     }
 
@@ -72,6 +91,12 @@ class IslandAccessibilityService : AccessibilityService() {
     private fun teardown() {
         running.value = false
         headsUpJob?.cancel(); headsUpJob = null
+        iconsJob?.cancel(); iconsJob = null
+        // Igual con los iconos: si la isla se apaga, Android vuelve a mostrar los suyos.
+        if (iconsHidden) {
+            iconsHidden = false
+            CoroutineScope(Dispatchers.IO).launch { ShizukuBridge.setSystemNotificationIcons(false) }
+        }
         // Red de seguridad: si la isla se apaga, vuelven los emergentes del sistema.
         if (SettingsStore.current.islandIsPrimary) SystemHeadsUp.setEnabled(this, true)
         system?.stop(); system = null

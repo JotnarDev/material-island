@@ -9,6 +9,7 @@ class MaterialIslandApp : Application() {
         super.onCreate()
         SettingsStore.init(this)
         Haptics.init(this)
+        dev.jotnar.materialisland.core.ShizukuBridge.init(this)
         dev.jotnar.materialisland.i18n.Tr.update(resources.configuration)
     }
 

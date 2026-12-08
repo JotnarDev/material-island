@@ -62,6 +62,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.TextButton
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -174,6 +176,7 @@ internal val isXiaomi = Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi
  */
 private fun restrictedSettingsBlocked(ctx: Context): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    if (dev.jotnar.materialisland.core.ShizukuBridge.restrictedAllowed(ctx)) return false
     val mode = runCatching {
         ctx.getSystemService(android.app.AppOpsManager::class.java)
             .unsafeCheckOpNoThrow("android:access_restricted_settings", android.os.Process.myUid(), ctx.packageName)
@@ -253,7 +256,7 @@ private fun HomeScreen(go: (Screen) -> Unit) {
         if (!allOk || !perms.battery || !perms.bluetooth) {
             GroupTitle("Permissions")
             if (perms.restricted) {
-                RestrictedCard { openAppInfo(ctx) }
+                RestrictedCard({ openAppInfo(ctx) }, onUnblocked = { perms = readPerms(ctx) })
                 Spacer(Modifier.height(12.dp))
             }
             Group(
@@ -490,7 +493,10 @@ private fun PermRow(
 
 /** Aviso cuando Android bloquea los interruptores de accesibilidad / notificaciones. */
 @Composable
-internal fun RestrictedCard(onUnblock: () -> Unit) {
+internal fun RestrictedCard(onUnblock: () -> Unit, onUnblocked: () -> Unit = {}) {
+    val shizuku = shizukuState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val ctx = LocalContext.current
     Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -507,7 +513,17 @@ internal fun RestrictedCard(onUnblock: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer,
             )
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onUnblock, modifier = Modifier.align(Alignment.End)) { Text("Unblock") }
+            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Con Shizuku se quita el bloqueo sin pasar por el menú ⋮ de la info de la app.
+                if (shizuku != dev.jotnar.materialisland.core.ShizukuBridge.State.NOT_INSTALLED) {
+                    TextButton(onClick = {
+                        if (shizuku == dev.jotnar.materialisland.core.ShizukuBridge.State.READY) scope.launch {
+                            if (dev.jotnar.materialisland.core.ShizukuBridge.allowRestrictedSettings(ctx)) onUnblocked()
+                        } else shizukuNextStep(ctx, shizuku)
+                    }) { Text(shizukuStepLabel(shizuku) ?: "Unblock with Shizuku", color = MaterialTheme.colorScheme.onErrorContainer) }
+                }
+                Button(onClick = onUnblock) { Text("Unblock") }
+            }
         }
     }
 }

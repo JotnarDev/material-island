@@ -46,7 +46,7 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 
 - **Notification access** reads the notifications of apps that are playing, calling, timing or navigating, so the island can show them. Nothing is stored or sent anywhere.
 - **Accessibility service** is only used to draw the island over the status bar and to know which app is in front (to hide music while its own app is open). It never reads what's on your screen.
-- **ADB is optional.** It only skips Android's "restricted settings" screen and enables extras like *Island first*.
+- **ADB and Shizuku are optional.** They only skip Android's "restricted settings" screen and enable extras like *Island first* or hiding Android's own notification icons. With [Shizuku](https://shizuku.rikka.app/) the app does it for you, no computer needed.
 - **You can check all of this.** The code is open: see [How it works](#how-it-works) and [`service/`](app/src/main/java/dev/jotnar/materialisland/service/).
 
 ## See it in motion
@@ -139,6 +139,7 @@ And also:
 2. Open **Material Island** and turn on what it asks for: **notification access** and the **accessibility service**.
 3. On Android 13 and newer, sideloaded apps can't get accessibility right away. If the switch is greyed out, go to
    **Settings → Apps → Material Island → ⋮ → Allow restricted settings**, then try again.
+   If you use [Shizuku](https://shizuku.rikka.app/), tap **Unblock with Shizuku** on the red card instead.
    Or grant everything at once over ADB, as shown below.
 
 Requires Android 12 or newer. A phone with a centred hole-punch camera looks best.
@@ -170,6 +171,18 @@ There are two versions:
 ./gradlew assembleFossRelease
 adb install -r app/build/outputs/apk/foss/release/app-foss-release.apk
 ```
+
+### Shizuku (no computer needed)
+
+If [Shizuku](https://shizuku.rikka.app/) is installed and running, Material Island offers it wherever it would
+otherwise show an ADB command:
+
+- **Unblock with Shizuku** on the "Android is blocking setup" card (restricted settings, Android 13+).
+- **Behavior → Grant with Shizuku** for *Island first*.
+- **Activities → Hide Android's notification icons.** Shizuku loses its access when the phone restarts, so after
+  a restart start Shizuku and open Material Island once to hide them again.
+
+The first time, Shizuku asks you to allow Material Island. Everything keeps working without it.
 
 ### Grant permissions over ADB
 

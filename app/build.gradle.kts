@@ -16,8 +16,8 @@ android {
         applicationId = "dev.jotnar.materialisland"
         minSdk = 31
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.5.1"
+        versionCode = 14
+        versionName = "1.6.0"
     }
 
     buildTypes {
@@ -111,6 +111,9 @@ dependencies {
     implementation("androidx.palette:palette-ktx:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.2")
+    // Shizuku (opcional): da a la app los permisos de ADB sin ordenador. Apache 2.0.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     // Solo en la versión de Play: anuncios en ajustes y el consentimiento (RGPD) de Google.
     "playImplementation"("com.google.android.gms:play-services-ads:25.5.0")

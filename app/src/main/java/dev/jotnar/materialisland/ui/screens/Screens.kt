@@ -23,6 +23,8 @@ import androidx.compose.material3.Surface
 import dev.jotnar.materialisland.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -270,11 +272,25 @@ fun ActivitiesScreen(onBack: () -> Unit) {
                 }
             },
         )
-        Text(
-            "To hide Android's own notification icons from the status bar (they come back after a reboot):\n" +
+        GroupTitle("Status bar")
+        val shizuku = dev.jotnar.materialisland.ui.shizukuState()
+        val shizukuReady = shizuku == dev.jotnar.materialisland.core.ShizukuBridge.State.READY
+        Group(
+            {
+                SwitchRow(
+                    "Hide Android's notification icons", s.hideSystemNotificationIcons && shizukuReady,
+                    if (shizukuReady) "Handy with the Liquid bar, which shows its own. After restarting the phone, start Shizuku and open this app once to hide them again."
+                    else "Needs Shizuku (see below)",
+                    Icons.Rounded.NotificationsOff,
+                ) { v -> if (shizukuReady) set { it.copy(hideSystemNotificationIcons = v) } }
+            },
+            *(if (shizukuReady) emptyArray() else arrayOf<@Composable () -> Unit>({
+                dev.jotnar.materialisland.ui.ShizukuRow("Shizuku is ready", "") { true }
+            })),
+        )
+        if (!shizukuReady) AdbHint(
+            "Without Shizuku, hide them once from a computer (they come back after a reboot):\n" +
                 "adb shell cmd statusbar send-disable-flag notification-icons",
-            fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp),
         )
         GroupTitle("Alerts")
         Group(
@@ -297,6 +313,14 @@ fun ActivitiesScreen(onBack: () -> Unit) {
         )
     }
 }
+
+/** Comando ADB alternativo, en monoespaciada y pequeño. */
+@Composable
+private fun AdbHint(text: String) = Text(
+    if (text.startsWith("adb ")) dev.jotnar.materialisland.i18n.tr("Or from a computer over ADB:") + "\n" + text else text,
+    fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(16.dp),
+)
 
 // ── Gestos ────────────────────────────────────────────────────────────
 
@@ -357,7 +381,7 @@ fun GesturesScreen(onBack: () -> Unit) {
 fun BehaviorScreen(onBack: () -> Unit) {
     val s = settings()
     val ctx = LocalContext.current
-    val canWrite = remember { dev.jotnar.materialisland.core.SystemHeadsUp.canWrite(ctx) }
+    var canWrite by remember { mutableStateOf(dev.jotnar.materialisland.core.SystemHeadsUp.canWrite(ctx)) }
     SettingsScaffold("Behavior", onBack) {
         GroupTitle("System notifications")
         Group(
@@ -365,21 +389,24 @@ fun BehaviorScreen(onBack: () -> Unit) {
                 SwitchRow(
                     "Island first", s.islandIsPrimary && canWrite,
                     if (canWrite) "Turns off the system's pop-up notifications. They stay in the status bar and the shade. If the island stops, they come back on their own."
-                    else "Needs a permission that can only be granted over ADB (see below)",
+                    else "Needs a permission that Shizuku or ADB can grant (see below)",
                     Icons.Rounded.Star,
                 ) { v -> if (canWrite) set { it.copy(islandIsPrimary = v) } }
             },
+            *(if (canWrite) emptyArray() else arrayOf<@Composable () -> Unit>({
+                dev.jotnar.materialisland.ui.ShizukuRow("Grant with Shizuku", "Gives Material Island the permission for Island first") {
+                    dev.jotnar.materialisland.core.ShizukuBridge.grantSecureSettings(ctx).also { ok ->
+                        if (ok) { canWrite = true; set { it.copy(islandIsPrimary = true) } }
+                    }
+                }
+            })),
             {
                 dev.jotnar.materialisland.ui.NavRow("Send test notification", "To check it doesn't show up twice", Icons.Rounded.Send) {
                     dev.jotnar.materialisland.core.SystemHeadsUp.postTest(ctx)
                 }
             },
         )
-        if (!canWrite) Text(
-            "adb shell pm grant dev.jotnar.materialisland android.permission.WRITE_SECURE_SETTINGS",
-            fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp),
-        )
+        if (!canWrite) AdbHint("adb shell pm grant dev.jotnar.materialisland android.permission.WRITE_SECURE_SETTINGS")
         GroupTitle("Expanded")
         Group(
             {

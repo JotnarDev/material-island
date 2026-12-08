@@ -217,6 +217,8 @@ data class IslandSettings(
     val respectDnd: Boolean = true,
     /** Apaga las notificaciones emergentes del sistema mientras la isla está activa. */
     val islandIsPrimary: Boolean = false,
+    /** Oculta los iconos de notificaciones de la barra de estado de Android (necesita Shizuku). */
+    val hideSystemNotificationIcons: Boolean = false,
     /** Burbujas de mensajes sin leer a la izquierda de la isla. */
     val unreadBubbles: Boolean = true,
     val maxBubbles: Int = 3,

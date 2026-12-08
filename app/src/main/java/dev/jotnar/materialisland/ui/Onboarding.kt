@@ -212,7 +212,7 @@ internal fun OnboardingScreen(onFinish: () -> Unit) {
                     )
                     if (perms.restricted && (s == Step.NOTIFICATIONS || s == Step.ACCESSIBILITY) && !granted(s)) {
                         Spacer(Modifier.height(20.dp))
-                        RestrictedCard { openAppInfo(ctx) }
+                        RestrictedCard({ openAppInfo(ctx) }, onUnblocked = { perms = readPerms(ctx) })
                     }
                 }
             }

@@ -46,7 +46,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 
 - **Acceso a notificaciones** lee las notificaciones de las apps que reproducen, llaman, cuentan tiempo o navegan, para mostrarlas en la isla. No se guarda ni se envía nada.
 - **Servicio de accesibilidad** solo sirve para dibujar la isla sobre la barra de estado y saber qué app está delante (para ocultar la música si su app está abierta). Nunca lee lo que hay en tu pantalla.
-- **ADB es opcional.** Solo evita la pantalla de "ajustes restringidos" de Android y activa extras como *Island first*.
+- **ADB y Shizuku son opcionales.** Solo evitan la pantalla de "ajustes restringidos" de Android y activan extras como *La isla primero* u ocultar los iconos de notificaciones de Android. Con [Shizuku](https://shizuku.rikka.app/) la app lo hace sola, sin ordenador.
 - **Puedes comprobarlo.** El código es abierto: mira las [notas técnicas](#notas-técnicas) y [`service/`](app/src/main/java/dev/jotnar/materialisland/service/).
 
 ## En movimiento
@@ -153,7 +153,8 @@ La configuración también se puede copiar como JSON desde *Copia de seguridad*,
 
 Descarga `material-island-<versión>.apk` desde la [última release](https://github.com/JotnarDev/material-island/releases/latest)
 e instálala. En Android 13+, si no deja activar la accesibilidad: **Ajustes → Apps → Material Island → ⋮ →
-Permitir ajustes restringidos**, o usa los comandos ADB de abajo.
+Permitir ajustes restringidos**, toca **Desbloquear con Shizuku** en la tarjeta roja si usas
+[Shizuku](https://shizuku.rikka.app/), o usa los comandos ADB de abajo.
 
 ### Xiaomi, Redmi y POCO (HyperOS / MIUI)
 
@@ -180,6 +181,11 @@ Hay dos versiones:
 ./gradlew assembleFossRelease
 adb install -r app/build/outputs/apk/foss/release/app-foss-release.apk
 ```
+
+Con [Shizuku](https://shizuku.rikka.app/) no hace falta ordenador: la app lo ofrece en la tarjeta de "ajustes
+restringidos" (**Desbloquear con Shizuku**), en **Comportamiento → Conceder con Shizuku** (*La isla primero*) y en
+**Actividades → Ocultar los iconos de notificaciones de Android**. Shizuku pierde el acceso al reiniciar el teléfono:
+después de reiniciar, inicia Shizuku y abre Material Island una vez para volver a ocultarlos.
 
 Permisos por ADB (evita los pasos manuales y el aviso de "ajuste restringido"):
 
