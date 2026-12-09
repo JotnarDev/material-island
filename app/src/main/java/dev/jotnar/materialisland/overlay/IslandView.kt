@@ -919,7 +919,24 @@ private fun CompactRight(item: IslandItem, p: IslandPalette, size: Dp) {
         Kind.PRIVACY -> PrivacyCompactRight(item, size)
         Kind.TIMER -> T(chronoText(item, rememberNow()) ?: item.compactText ?: item.title)
         Kind.NAVIGATION, Kind.TRIP -> T(item.compactText ?: item.title)
-        Kind.TORCH -> T(item.compactText, TorchAmber)
+        // Linterna regulable: cinco barras que se encienden con el brillo (el porcentaje no cabe en alas estrechas).
+        Kind.TORCH -> if (item.progress >= 0f) {
+            val lit by animateFloatAsState(item.progress, spring(dampingRatio = 0.8f, stiffness = 600f), label = "torchBars")
+            androidx.compose.foundation.Canvas(Modifier.size(size * 0.9f, size * 0.62f)) {
+                val n = 5; val gap = size.toPx() * 0.07f
+                val w = (this.size.width - gap * (n - 1)) / n
+                for (i in 0 until n) {
+                    val h = this.size.height * (0.4f + 0.6f * i / (n - 1))
+                    val on = lit * n > i + 0.01f
+                    drawRoundRect(
+                        if (on) TorchAmber else TorchAmber.copy(alpha = 0.28f),
+                        topLeft = androidx.compose.ui.geometry.Offset(i * (w + gap), this.size.height - h),
+                        size = androidx.compose.ui.geometry.Size(w, h),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2),
+                    )
+                }
+            }
+        } else T(item.compactText, TorchAmber)
         Kind.MISSED_CALL -> T(item.compactText ?: item.title, SoftRed)
         Kind.PROGRESS, Kind.LIVE -> when {
             item.indeterminate -> LoadingIndicator(Modifier.size(size), color = p.accent)

@@ -549,7 +549,12 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         val m = item.media ?: return
         val c = m.controller?.transportControls
         if (c == null) {
-            if (cmd == MediaCmd.PLAY_PAUSE) Demo.toggleDemoMedia(); return
+            when (cmd) {
+                MediaCmd.PLAY_PAUSE -> Demo.toggleDemoMedia()
+                MediaCmd.NEXT -> Demo.stepDemoMedia(1)
+                MediaCmd.PREV -> Demo.stepDemoMedia(-1)
+            }
+            return
         }
         when (cmd) {
             MediaCmd.PLAY_PAUSE -> if (m.playing) c.pause() else c.play()

@@ -45,10 +45,38 @@ object Demo {
         bmp
     }
 
+    /** Canciones de la demo, para probar siguiente y anterior (portada, color, título). */
+    private class Track(val title: String, val art: () -> Bitmap, val color: Int)
+    private val tracks: List<Track> by lazy {
+        listOf(
+            Track("Demo song", { demoCover }, 0xFFFF8A65.toInt()),
+            Track("Second song", { cover(0xFF26A69A.toInt(), 0xFF00695C.toInt(), 0xFFB2DFDB.toInt()) }, 0xFF26A69A.toInt()),
+            Track("Third song", { cover(0xFF5C6BC0.toInt(), 0xFFEC407A.toInt(), 0xFFFFF59D.toInt()) }, 0xFF7986CB.toInt()),
+        )
+    }
+    private val covers = HashMap<Int, Bitmap>()
+    private var track = 0
+
+    /** Portada plana: dos campos y un círculo de luz. */
+    private fun cover(a: Int, b: Int, sun: Int): Bitmap {
+        val bmp = fields(a, b)
+        Canvas(bmp).drawCircle(84f, 92f, 40f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sun })
+        return bmp
+    }
+
+    /** Siguiente (1) o anterior (-1) en la demo; la anterior pasados 3 s vuelve al principio, como la real. */
+    fun stepDemoMedia(step: Int) {
+        val cur = IslandStore.get("demo:media")?.media ?: return
+        if (step < 0 && cur.currentPosition() > 3_000L) { IslandStore.upsert(mediaItem(demoPlaying, 0L)); return }
+        track = Math.floorMod(track + step, tracks.size)
+        IslandStore.upsert(mediaItem(demoPlaying, 0L))
+    }
+
     private fun mediaItem(playing: Boolean, pos: Long = 42_000L): IslandItem {
-        val art = demoCover
+        val t = tracks[track]
+        val art = covers.getOrPut(track) { t.art() }
         val info = MediaInfo(
-            title = "Demo song", artist = "Material Island", art = art, artColor = 0xFFFF8A65.toInt(),
+            title = t.title, artist = "Material Island", art = art, artColor = t.color,
             durationMs = 215_000, positionMs = pos, positionUpdatedAt = SystemClock.elapsedRealtime(),
             speed = 1f, playing = playing, controller = null,
         )
@@ -68,7 +96,7 @@ object Demo {
     fun run(type: Type) {
         val now = System.currentTimeMillis()
         when (type) {
-            Type.MEDIA -> { demoPlaying = true; IslandStore.upsert(mediaItem(true)) }
+            Type.MEDIA -> { demoPlaying = true; track = 0; IslandStore.upsert(mediaItem(true)) }
             Type.CALL -> IslandStore.upsert(
                 IslandItem(
                     id = "demo:call", kind = Kind.CALL, title = "Mom", text = "Incoming call · Phone",

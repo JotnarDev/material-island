@@ -194,6 +194,8 @@ internal object Es {
         "Delivered" to "Entregado",
         "Delivery" to "Reparto",
         "Demo song" to "Canción de prueba",
+        "Second song" to "Segunda canción",
+        "Third song" to "Tercera canción",
         "Details" to "Detalles",
         "Detects the code and copies it with one tap" to "Detecta el código y lo copia con un toque",
         "Did you see the new island? It looks amazing 🔥" to "¿Viste la nueva isla? Se ve increíble 🔥",

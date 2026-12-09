@@ -197,6 +197,8 @@ internal object PtBr {
         "Delivered" to "Entregue",
         "Delivery" to "Entrega",
         "Demo song" to "Música de teste",
+        "Second song" to "Segunda música",
+        "Third song" to "Terceira música",
         "Details" to "Detalhes",
         "Detects the code and copies it with one tap" to "Detecta o código e copia com um toque",
         "Did you see the new island? It looks amazing 🔥" to "Viu a nova ilha? Ficou incrível 🔥",
