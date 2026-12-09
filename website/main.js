@@ -52,6 +52,7 @@ const ACTS = [
   {img:'media/activities.webp', shape:'cookie9', en:['Several at once','Swipe the open card through them, with page dots'], es:['Varias a la vez','Desliza la tarjeta abierta para recorrerlas, con puntos de página']},
   {img:'media/music-gestures.webp', shape:'flower', en:['Music gestures','Swipe the pill: next, back, pause'], es:['Gestos de música','Desliza la píldora: siguiente, anterior, pausa']},
   {img:'media/flashlight.webp', shape:'sunny', en:['Flashlight','Swipe to change the brightness, tap to turn it off'], es:['Linterna','Desliza para cambiar el brillo, toca para apagarla']},
+  {img:'mirror-expanded', shape:'cookie12', en:['Mirror','Front camera with a ring light, from the camera'], es:['Espejo','Cámara delantera con aro de luz, desde la cámara']},
   {img:'missed-expanded', shape:'gem', en:['Missed calls','Call back or text from the island'], es:['Llamadas perdidas','Devuelve la llamada o escribe desde la isla']},
 ];
 
@@ -151,7 +152,23 @@ function buildActs(){
     b.addEventListener('click',()=>selectAct(i)); li.appendChild(b); ul.appendChild(li);
   });
   showAct(actSel, true);
+  watchActs();
 }
+/* Al desplazarse, la actividad que pasa por el centro de la pantalla se muestra sola (la imagen queda fija). */
+let actObs=null;
+function watchActs(){
+  if (actObs) actObs.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  const mobile = matchMedia('(max-width:900px)').matches;
+  actObs = new IntersectionObserver(es=>{
+    for (const e of es) if (e.isIntersecting) {
+      const i=[...document.querySelectorAll('#actList li')].indexOf(e.target);
+      if (i>=0 && i!==actSel) selectAct(i);
+    }
+  }, {rootMargin: mobile ? '-62% 0px -30% 0px' : '-48% 0px -48% 0px'});
+  document.querySelectorAll('#actList li').forEach(li=>actObs.observe(li));
+}
+addEventListener('resize', ()=>{ clearTimeout(watchActs.t); watchActs.t=setTimeout(watchActs,200); });
 function selectAct(i){ actSel=i; document.querySelectorAll('#actList button').forEach((b,j)=>b.setAttribute('aria-selected', j===i)); showAct(i); }
 function showAct(i, instant){
   const img=$('#actImg'), a=ACTS[i];

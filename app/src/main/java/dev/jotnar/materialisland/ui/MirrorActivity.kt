@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -76,8 +75,11 @@ import kotlinx.coroutines.delay
  */
 class MirrorActivity : ComponentActivity() {
 
-    private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) show() else {
+    @Deprecated("Permiso de cámara: API de la plataforma, sin depender de Fragment (lo exige la versión de Play)")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_CAMERA) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) show() else {
             Toast.makeText(this, tr("The mirror needs the camera. Nothing is recorded or saved."), Toast.LENGTH_LONG).show()
             finish()
         }
@@ -87,7 +89,7 @@ class MirrorActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) show()
-        else askCamera.launch(Manifest.permission.CAMERA)
+        else requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA)
     }
 
     private fun show() {
@@ -240,6 +242,7 @@ class MirrorActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val REQ_CAMERA = 7
         private const val PREFS = "mirror"
         private const val KEY_RING = "ring"
         private const val AUTO_CLOSE_MS = 60_000L

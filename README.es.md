@@ -94,6 +94,10 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
     <td><img src="docs/screens/missed-expanded.png" alt="Llamada perdida con Devolver llamada y Mensaje"></td>
   </tr>
   <tr>
+    <td><img src="docs/screens/mirror-expanded.png" alt="Tarjeta del espejo con el aro de luz encendido (ilustración en lugar de la cámara)"></td>
+    <td valign="middle"><b>Espejo con aro de luz</b><br>Un acceso opcional de la cámara abre la cámara delantera en una tarjeta que sale de ella. El aro de luz pone el borde en blanco cálido y la pantalla al brillo máximo. Se cierra deslizando hacia arriba, tocando fuera o con la ✕, y también se cierra sola tras un minuto sin tocarla.<br><br><sub>Aquí la vista previa está dibujada: en el teléfono es tu cámara delantera. No se graba ni se guarda nada.</sub></td>
+  </tr>
+  <tr>
     <td><img src="docs/screens/music-expanded.png" alt="Tarjeta de música"></td>
     <td><img src="docs/screens/call-expanded.png" alt="Llamada entrante"></td>
   </tr>
@@ -118,6 +122,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 | Bluetooth | Aparato y batería | Audífonos, auriculares, parlante o laptop animados, con izquierdo, derecho y estuche |
 | Privacidad | Punto verde mientras se usa la cámara o el micrófono | Qué sensor y qué app estaba abierta |
 | Llamadas perdidas | Icono rojo con un contador hasta que las borres | Quién llamó, con Devolver llamada y Mensaje |
+| Espejo | Acceso de la cámara en reposo (opcional) | Cámara delantera en una tarjeta, con aro de luz |
 | Linterna | Píldora ámbar con un medidor de brillo; desliza de lado para cambiarlo (teléfonos con flash regulable, como los Pixel) | Brillo y botón Apagar |
 | Sistema | Batería baja, modo de sonido, avión, auriculares con cable | — |
 

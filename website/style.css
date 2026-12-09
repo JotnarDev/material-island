@@ -102,7 +102,7 @@ h3{font-size:28px;font-weight:600;letter-spacing:-.01em}
 .seg .t{font-weight:600;display:block}.seg .d{font-size:14px;color:var(--on-surface-v);display:block}
 .seg [aria-selected="true"] .d{color:inherit}
 .act-shot{position:sticky;top:100px;margin:0;border-radius:48px;background:var(--ink);padding:clamp(16px,3vw,40px);min-height:360px;display:grid;align-content:center}
-.act-shot img{border-radius:28px;width:100%;transition:opacity .2s var(--effects),transform .5s var(--default)}
+.act-shot img{border-radius:28px;width:100%;max-height:min(70vh,780px);object-fit:contain;transition:opacity .2s var(--effects),transform .5s var(--default)}
 .act-shot img.out{opacity:0;transform:scale(.96)}
 .act-shot figcaption{color:#C3C6CF;margin-top:16px;font-size:15px}
 
@@ -156,7 +156,10 @@ h3{font-size:28px;font-weight:600;letter-spacing:-.01em}
   .bar nav{display:none}.bar-end{margin-left:auto}
   .hero-row,.act-grid,.rest,.style-stage,.install-grid{grid-template-columns:1fr}
   .perms{grid-template-columns:1fr}
-  .act-shot{position:static;order:-1}
+  /* En el móvil la imagen queda fija arriba y la lista pasa por debajo. */
+  .act-shot{order:-1;top:72px;z-index:2;min-height:0;padding:12px;box-shadow:0 12px 24px -12px rgb(0 0 0/.35)}
+  .act-shot img{max-height:34vh}
+  .act-shot figcaption{margin-top:8px;font-size:14px}
   .styles{border-radius:32px;margin-inline:12px}
   .hero-media,.rest-shot,.act-shot{border-radius:32px}
 }
