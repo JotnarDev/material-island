@@ -132,7 +132,7 @@ class MirrorActivity : ComponentActivity() {
 
         val warm = Color(0xFFFFF1DC)
         val frame by animateColorAsState(if (ring) warm else Color(0xFF111318), label = "frame")
-        val inset by animateDpAsState(if (ring) 18.dp else 8.dp, spring(dampingRatio = 0.8f, stiffness = 500f), label = "ring")
+        val inset by animateDpAsState(if (ring) 28.dp else 8.dp, spring(dampingRatio = 0.8f, stiffness = 500f), label = "ring")
         val ink = if (ring) Color(0xFF3A2E1F) else Color(0xFFE2E2E9)
 
         Box(
@@ -153,7 +153,7 @@ class MirrorActivity : ComponentActivity() {
                         alpha = (grow.value * 1.6f).coerceAtMost(1f)
                         transformOrigin = TransformOrigin(0.5f, 0f)
                     }
-                    .clip(RoundedCornerShape(44.dp))
+                    .clip(RoundedCornerShape(OUTER))
                     .background(frame)
                     .clickable(remember { MutableInteractionSource() }, indication = null) { touched++ }
                     // Deslizar hacia arriba la devuelve a la cámara.
@@ -171,7 +171,8 @@ class MirrorActivity : ComponentActivity() {
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(3f / 4f)
-                        .clip(RoundedCornerShape(36.dp))
+                        // Esquinas concéntricas con la tarjeta, sea cual sea el grosor del aro.
+                        .clip(RoundedCornerShape((OUTER - inset).coerceAtLeast(20.dp)))
                         .background(Color.Black),
                 ) { CameraPreview() }
                 Row(
@@ -242,6 +243,7 @@ class MirrorActivity : ComponentActivity() {
         private const val PREFS = "mirror"
         private const val KEY_RING = "ring"
         private const val AUTO_CLOSE_MS = 60_000L
+        private val OUTER = 48.dp
 
         /** El espejo está abierto: el aviso de «Cámara en uso» no debe salir por la propia app. */
         @Volatile var open = false
