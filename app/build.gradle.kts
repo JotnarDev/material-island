@@ -16,8 +16,8 @@ android {
         applicationId = "dev.jotnar.materialisland"
         minSdk = 31
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.7.1"
+        versionCode = 17
+        versionName = "1.7.2"
     }
 
     buildTypes {
