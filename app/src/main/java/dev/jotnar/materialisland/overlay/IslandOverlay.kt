@@ -559,6 +559,10 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         }
     }
 
+    override fun onTorchStrength(fraction: Float) {
+        dev.jotnar.materialisland.core.TorchMonitor.instance?.setStrength(fraction)
+    }
+
     override fun onSeek(item: IslandItem, fraction: Float) {
         val m = item.media ?: return
         Haptics.tick()

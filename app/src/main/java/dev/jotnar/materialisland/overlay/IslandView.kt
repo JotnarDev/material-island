@@ -183,6 +183,8 @@ interface IslandCallbacks {
     fun onReplyCancel() {}
     fun onMedia(item: IslandItem, cmd: MediaCmd) {}
     fun onSeek(item: IslandItem, fraction: Float) {}
+    /** Intensidad de la linterna (0..1) mientras se desliza de lado sobre su píldora. */
+    fun onTorchStrength(fraction: Float) {}
     fun onSecondaryTap() {}
     fun onBounds(rects: List<android.graphics.Rect>) {}
     fun onPressChanged(pressed: Boolean) {}
@@ -439,6 +441,9 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
     var pressed by remember { mutableStateOf(false) }
     var drag by remember { mutableStateOf(Offset.Zero) }
     var dragging by remember { mutableStateOf(false) }
+    // Linterna regulable: deslizar de lado cambia la intensidad en vez de pasar de actividad.
+    var torchDrag by remember { mutableStateOf(false) }
+    var torchStart by remember { mutableStateOf(-1f) }
     val pressScale by animateFloatAsState(
         if (pressed) (if (curMode == Mode.EXPANDED || curMode == Mode.PEEK) 0.985f else 0.94f) else 1f,
         spring(dampingRatio = 0.5f, stiffness = 700f), label = "press",
@@ -447,7 +452,7 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
         if (dragging) (drag.y * 0.18f).coerceIn(-24f, 40f) else 0f, spring(0.45f, 500f), label = "stretchY",
     )
     val stretchX by animateFloatAsState(
-        if (dragging) (drag.x * 0.12f).coerceIn(-30f, 30f) else 0f, spring(0.45f, 500f), label = "stretchX",
+        if (dragging && !torchDrag) (drag.x * 0.12f).coerceIn(-30f, 30f) else 0f, spring(0.45f, 500f), label = "stretchX",
     )
 
     var mainRect by remember { mutableStateOf(Rect.Zero) }
@@ -546,19 +551,30 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                             }
                             .pointerInput(Unit) {
                                 detectDragGestures(
-                                    onDragStart = { drag = Offset.Zero; dragging = true },
-                                    onDragCancel = { dragging = false },
+                                    onDragStart = {
+                                        drag = Offset.Zero; dragging = true; torchDrag = false
+                                        val it = curItem
+                                        torchStart = if (it?.kind == Kind.TORCH && curMode == Mode.COMPACT) it.progress else -1f
+                                    },
+                                    onDragCancel = { dragging = false; torchDrag = false },
                                     onDragEnd = {
                                         dragging = false
                                         val d = drag
-                                        if (maxOf(abs(d.x), abs(d.y)) > 16.dp.toPx()) {
+                                        if (torchDrag) torchDrag = false
+                                        else if (maxOf(abs(d.x), abs(d.y)) > 16.dp.toPx()) {
                                             val dir = if (abs(d.x) > abs(d.y)) {
                                                 if (d.x > 0) Swipe.RIGHT else Swipe.LEFT
                                             } else if (d.y > 0) Swipe.DOWN else Swipe.UP
                                             cb.onSwipe(curItem, curMode, dir)
                                         }
                                     },
-                                    onDrag = { c, delta -> c.consume(); drag += delta },
+                                    onDrag = { c, delta ->
+                                        c.consume(); drag += delta
+                                        if (torchStart >= 0f && (torchDrag || (abs(drag.x) > 12.dp.toPx() && abs(drag.x) > abs(drag.y)))) {
+                                            torchDrag = true
+                                            cb.onTorchStrength(torchStart + drag.x / mainRect.width.coerceAtLeast(1f))
+                                        }
+                                    },
                                 )
                             },
                 ) {
@@ -836,8 +852,15 @@ private fun UnreadBubbles(items: List<IslandItem>, max: Int, size: Dp, cb: Islan
 
 @Composable
 private fun Compact(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSettings) {
+    // Linterna regulable: la píldora se llena de ámbar hasta la intensidad actual.
+    val level by animateFloatAsState(
+        if (item.kind == Kind.TORCH) item.progress.coerceAtLeast(0f) else 0f, spring(dampingRatio = 0.8f, stiffness = 600f), label = "torch",
+    )
+    val fill = if (item.kind == Kind.TORCH && item.progress >= 0f) Modifier.drawBehind {
+        drawRect(TorchAmber.copy(alpha = 0.22f), size = androidx.compose.ui.geometry.Size(size.width * level, size.height))
+    } else Modifier
     Row(
-        Modifier.width(d.wing * 2 + d.cameraW).height(d.pillH).padding(horizontal = d.edgePad),
+        Modifier.width(d.wing * 2 + d.cameraW).height(d.pillH).then(fill).padding(horizontal = d.edgePad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { CompactLeft(item, p, d.icon, s) }

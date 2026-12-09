@@ -6,6 +6,7 @@ package dev.jotnar.materialisland.i18n
  */
 internal object PtBr {
     val exact: Map<String, String> = hashMapOf(
+        "Swipe sideways on the island to change the brightness" to "Deslize para o lado na ilha para mudar o brilho",
         "Music gestures" to "Gestos de música",
         "On the small island: swipe right for the next song, left to restart it or go back, up to pause or play" to "Na ilha pequena: deslize para a direita para a próxima música, para a esquerda para voltar ao início ou à anterior e para cima para pausar ou tocar",
         "Call back" to "Retornar chamada",
