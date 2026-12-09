@@ -28,6 +28,7 @@ object Demo {
     }
 
     private var demoPlaying = true
+    private const val DEMO_DURATION = 215_000L
 
     /** Portada de la demo: campos de color planos con anillos y un sol, para que se note el cristal desenfocado. */
     private val demoCover: Bitmap by lazy {
@@ -72,12 +73,18 @@ object Demo {
         IslandStore.upsert(mediaItem(demoPlaying, 0L))
     }
 
+    /** Al acabar una canción de la demo pasa a la siguiente, como un reproductor de verdad. */
+    private val endHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val toNext = Runnable { if (demoPlaying && IslandStore.get("demo:media") != null) stepDemoMedia(1) }
+
     private fun mediaItem(playing: Boolean, pos: Long = 42_000L): IslandItem {
+        endHandler.removeCallbacks(toNext)
+        if (playing) endHandler.postDelayed(toNext, (DEMO_DURATION - pos).coerceAtLeast(500L))
         val t = tracks[track]
         val art = covers.getOrPut(track) { t.art() }
         val info = MediaInfo(
             title = t.title, artist = "Material Island", art = art, artColor = t.color,
-            durationMs = 215_000, positionMs = pos, positionUpdatedAt = SystemClock.elapsedRealtime(),
+            durationMs = DEMO_DURATION, positionMs = pos, positionUpdatedAt = SystemClock.elapsedRealtime(),
             speed = 1f, playing = playing, controller = null,
         )
         return IslandItem(

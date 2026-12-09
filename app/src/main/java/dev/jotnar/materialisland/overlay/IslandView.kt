@@ -910,7 +910,13 @@ private fun CompactRight(item: IslandItem, p: IslandPalette, size: Dp) {
     val style = MaterialTheme.typography.labelLarge.merge(Tabular).copy(fontWeight = FontWeight.SemiBold)
     @Composable
     fun T(text: String?, color: Color = p.accent) =
-        Text(text ?: "", style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // En alas estrechas la letra se encoge hasta caber ("4:35" en vez de "4:…"); solo si ni así cabe, puntos suspensivos.
+        Text(
+            text ?: "", style = style, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                minFontSize = (style.fontSize.value * 0.62f).sp, maxFontSize = style.fontSize, stepSize = 0.5.sp,
+            ),
+        )
 
     when (item.kind) {
         Kind.MEDIA -> Visualizer(item.media?.playing == true, p.accent)
