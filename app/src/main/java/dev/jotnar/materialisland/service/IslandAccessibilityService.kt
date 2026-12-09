@@ -26,6 +26,7 @@ class IslandAccessibilityService : AccessibilityService() {
     private var system: SystemEventMonitor? = null
     private var privacy: dev.jotnar.materialisland.core.PrivacyMonitor? = null
     private var privacyJob: Job? = null
+    private var torch: dev.jotnar.materialisland.core.TorchMonitor? = null
     private var headsUpJob: Job? = null
     private var iconsJob: Job? = null
     /** Si la isla ocultó los iconos de Android, para devolverlos al apagarse. */
@@ -36,6 +37,7 @@ class IslandAccessibilityService : AccessibilityService() {
         overlay = IslandOverlay(this).also { it.start() }
         system = SystemEventMonitor(this).also { it.start() }
         privacy = dev.jotnar.materialisland.core.PrivacyMonitor(this).also { it.start() }
+        torch = dev.jotnar.materialisland.core.TorchMonitor(this).also { it.start() }
         privacyJob = CoroutineScope(Dispatchers.Main).launch {
             SettingsStore.flow.map { it.privacyIndicator }.distinctUntilChanged().collect { privacy?.refresh() }
         }
@@ -102,6 +104,7 @@ class IslandAccessibilityService : AccessibilityService() {
         system?.stop(); system = null
         privacyJob?.cancel(); privacyJob = null
         privacy?.stop(); privacy = null
+        torch?.stop(); torch = null
         overlay?.stop(); overlay = null
     }
 

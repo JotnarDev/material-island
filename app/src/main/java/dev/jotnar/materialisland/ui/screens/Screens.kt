@@ -243,6 +243,7 @@ fun ActivitiesScreen(onBack: () -> Unit) {
         GroupTitle("Ongoing")
         Group(
             { SwitchRow("Calls", s.calls, "Answer and hang up from the island", Icons.Rounded.Call) { v -> set { it.copy(calls = v) } } },
+            { SwitchRow("Missed calls", s.missedCalls, "Stay in the island with Call back until you clear them", Icons.Rounded.PhoneMissed) { v -> set { it.copy(missedCalls = v) } } },
             { SwitchRow("Music & video", s.media, "Album art, controls and wavy seek bar", Icons.Rounded.MusicNote) { v -> set { it.copy(media = v) } } },
             { SwitchRow("Timers & stopwatches", s.timers, icon = Icons.Rounded.Timer) { v -> set { it.copy(timers = v) } } },
             { SwitchRow("Navigation", s.navigation, "Next turn from Maps", Icons.Rounded.Navigation) { v -> set { it.copy(navigation = v) } } },
@@ -305,6 +306,7 @@ fun ActivitiesScreen(onBack: () -> Unit) {
             { SwitchRow("Charging", s.charging, icon = Icons.Rounded.BatteryChargingFull) { v -> set { it.copy(charging = v) } } },
             { SwitchRow("Low battery", s.lowBattery, icon = Icons.Rounded.BatteryAlert) { v -> set { it.copy(lowBattery = v) } } },
             { SwitchRow("Bluetooth", s.bluetooth, icon = Icons.Rounded.Bluetooth) { v -> set { it.copy(bluetooth = v) } } },
+            { SwitchRow("Flashlight", s.torchIndicator, "Shows while it's on, from anywhere. Tap to turn it off", Icons.Rounded.FlashlightOn) { v -> set { it.copy(torchIndicator = v) } } },
             { SwitchRow("Camera and microphone", s.privacyIndicator, "A dot while any app uses them", Icons.Rounded.PrivacyTip) { v -> set { it.copy(privacyIndicator = v) } } },
             { SwitchRow("Sound mode", s.ringer, "Sound, vibrate, silent", Icons.Rounded.Vibration) { v -> set { it.copy(ringer = v) } } },
             { SwitchRow("Airplane mode", s.airplane, icon = Icons.Rounded.AirplanemodeActive) { v -> set { it.copy(airplane = v) } } },

@@ -6,6 +6,12 @@ package dev.jotnar.materialisland.i18n
  */
 internal object PtBr {
     val exact: Map<String, String> = hashMapOf(
+        "Call back" to "Retornar chamada",
+        "Missed calls" to "Chamadas perdidas",
+        "Stay in the island with Call back until you clear them" to "Ficam na ilha com Retornar chamada até você limpá-las",
+        "Shows while it's on, from anywhere. Tap to turn it off" to "Aparece enquanto está ligada, de onde for. Toque para desligar",
+        "Missed call" to "Chamada perdida",
+        "Turn off" to "Desligar",
         "Get Shizuku" to "Baixar o Shizuku",
         "Open Shizuku" to "Abrir o Shizuku",
         "Allow in Shizuku" to "Permitir no Shizuku",

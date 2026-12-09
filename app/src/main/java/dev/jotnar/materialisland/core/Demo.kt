@@ -15,7 +15,7 @@ object Demo {
     enum class Type(val label: String) {
         MEDIA("Music"), CALL("Call"), TIMER("Timer"), NAV("Navigation"),
         DOWNLOAD("Download"), MESSAGE("Message"), OTP("Code"), CHARGING("Charging"),
-        BLUETOOTH("Bluetooth"), SPEAKER("Speaker"), LAPTOP("Laptop"), RINGER("Vibrate"), RIDE("Ride"), ORDER("Order"), PARCEL("Package"), PRIVACY("Camera in use"),
+        BLUETOOTH("Bluetooth"), SPEAKER("Speaker"), LAPTOP("Laptop"), RINGER("Vibrate"), RIDE("Ride"), ORDER("Order"), PARCEL("Package"), PRIVACY("Camera in use"), MISSED("Missed call"),
     }
 
     /** Fondo de dos campos planos: color a y un gran círculo de color b en la esquina. */
@@ -76,6 +76,16 @@ object Demo {
                     actions = listOf(
                         IslandAction("Decline", null, ActionStyle.NEGATIVE, onClick = { IslandStore.remove("demo:call") }),
                         IslandAction("Answer", null, ActionStyle.POSITIVE, onClick = { answerDemoCall() }),
+                    ),
+                ),
+            )
+            Type.MISSED -> IslandStore.upsert(
+                IslandItem(
+                    id = "demo:missed", kind = Kind.MISSED_CALL, title = "Mom", text = "Missed call",
+                    appLabel = "Phone", compactText = "1",
+                    actions = listOf(
+                        IslandAction("Call back", null, onClick = { IslandStore.remove("demo:missed") }),
+                        IslandAction("Message", null, onClick = { IslandStore.remove("demo:missed") }),
                     ),
                 ),
             )

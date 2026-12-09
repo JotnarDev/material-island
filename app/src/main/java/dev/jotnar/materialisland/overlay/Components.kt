@@ -316,6 +316,8 @@ fun kindIcon(item: IslandItem): ImageVector = when (item.kind) {
     }
     Kind.AIRPLANE -> if (item.compactText == "off") Icons.Rounded.AirplanemodeInactive else Icons.Rounded.AirplanemodeActive
     Kind.HEADPHONES -> Icons.Rounded.Headphones
+    Kind.TORCH -> Icons.Rounded.FlashlightOn
+    Kind.MISSED_CALL -> Icons.Rounded.PhoneMissed
     Kind.INFO -> Icons.Rounded.Info
 }
 
@@ -332,5 +334,7 @@ fun kindLabel(kind: Kind): String = when (kind) {
     Kind.NOTIFICATION -> "Notification"
     Kind.OTP -> "Code"
     Kind.PAYMENT -> "Payment"
+    Kind.TORCH -> "Flashlight"
+    Kind.MISSED_CALL -> "Missed call"
     else -> "System"
 }

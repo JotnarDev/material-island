@@ -90,11 +90,27 @@ object IslandStore {
 
     fun get(id: String): IslandItem? = liveItems.value[id] ?: queue.value.firstOrNull { it.id == id }
 
-    /** Pasa la segunda actividad a la isla (tocar la burbuja o deslizar de lado). */
+    /** Pasa la segunda actividad a la isla (tocar la burbuja). */
     fun cycle() {
         val live = state.value.live
         if (live.size < 2) return
         preferredId.value = live[1].id
+    }
+
+    /**
+     * Orden fijo de las actividades para recorrerlas deslizando y para los puntos de página: por hora de
+     * llegada, así no saltan de sitio cuando cambia cuál ocupa la isla.
+     */
+    fun pages(live: List<IslandItem> = state.value.live): List<IslandItem> =
+        live.sortedWith(compareBy<IslandItem> { it.postedAt }.thenBy { it.id })
+
+    /** Recorre todas las actividades en orden ([step] 1 = siguiente, -1 = anterior). Devuelve la nueva. */
+    fun step(step: Int): IslandItem? {
+        val live = state.value.live
+        if (live.size < 2) return null
+        val order = pages(live)
+        val i = order.indexOfFirst { it.id == live[0].id }.coerceAtLeast(0)
+        return order[Math.floorMod(i + step, order.size)].also { preferredId.value = it.id }
     }
 
     // ── Avisos transitorios ─────────────────────────────────────────────

@@ -76,8 +76,8 @@ object Actions {
         }
     }
 
-    var torchOn = false
-        private set
+    /** Lo actualiza [TorchMonitor] cuando la linterna cambia, la encienda quien la encienda. */
+    @Volatile var torchOn = false
 
     fun idle(service: AccessibilityService?, ctx: Context, action: IdleAction) {
         if (action == IdleAction.NONE || action == IdleAction.SHORTCUTS) return
@@ -123,6 +123,10 @@ object Actions {
     /** Cuándo cambió el sonido desde la tarjeta: ese cambio no debe mostrar el aviso de "Sound/Vibrate". */
     @Volatile var ownRingerChangeAt = 0L
         private set
+
+    fun setTorch(ctx: Context, on: Boolean) {
+        if (torchOn != on) toggleTorch(ctx)
+    }
 
     private fun toggleTorch(ctx: Context) {
         val cm = ctx.getSystemService(CameraManager::class.java) ?: return

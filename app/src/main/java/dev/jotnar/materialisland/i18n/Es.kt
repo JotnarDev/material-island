@@ -3,6 +3,12 @@ package dev.jotnar.materialisland.i18n
 /** Diccionario inglés → español. Generado a partir de los textos de la app; claves idénticas al código. */
 internal object Es {
     val exact: Map<String, String> = hashMapOf(
+        "Call back" to "Devolver llamada",
+        "Missed calls" to "Llamadas perdidas",
+        "Stay in the island with Call back until you clear them" to "Se quedan en la isla con Devolver llamada hasta que las borres",
+        "Shows while it's on, from anywhere. Tap to turn it off" to "Se muestra mientras está encendida, desde donde sea. Toca para apagarla",
+        "Missed call" to "Llamada perdida",
+        "Turn off" to "Apagar",
         "Get Shizuku" to "Obtener Shizuku",
         "Open Shizuku" to "Abrir Shizuku",
         "Allow in Shizuku" to "Permitir en Shizuku",

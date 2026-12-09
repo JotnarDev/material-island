@@ -217,6 +217,10 @@ data class IslandSettings(
     val respectDnd: Boolean = true,
     /** Apaga las notificaciones emergentes del sistema mientras la isla está activa. */
     val islandIsPrimary: Boolean = false,
+    /** Indicador mientras la linterna está encendida. */
+    val torchIndicator: Boolean = true,
+    /** Llamadas perdidas en la isla, con devolver la llamada. */
+    val missedCalls: Boolean = true,
     /** Oculta los iconos de notificaciones de la barra de estado de Android (necesita Shizuku). */
     val hideSystemNotificationIcons: Boolean = false,
     /** Burbujas de mensajes sin leer a la izquierda de la isla. */

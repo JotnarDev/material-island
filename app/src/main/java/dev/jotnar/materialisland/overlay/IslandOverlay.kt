@@ -98,8 +98,10 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         IslandStore.state, expandedId, hidden, replyingId, copiedId,
     ) { st, exp, hide, reply, copied ->
         val primary = st.primary
+        val pages = if (st.transient == null) IslandStore.pages(st.live) else emptyList()
         IslandUi(
             st, expanded = exp != null && exp == primary?.id, hidden = hide, replyingId = reply, copiedId = copied,
+            pageCount = pages.size, pageIndex = pages.indexOfFirst { it.id == primary?.id },
             shortcuts = exp == SHORTCUTS_ID && primary == null,
             glance = exp == GLANCE_ID,
         )
@@ -440,11 +442,11 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
                 Swipe.DOWN -> s.swipeDown
                 Swipe.LEFT, Swipe.RIGHT -> s.swipeSideways
             },
-            item, mode, swipeDown = dir == Swipe.DOWN,
+            item, mode, swipeDown = dir == Swipe.DOWN, step = if (dir == Swipe.RIGHT) -1 else 1,
         )
     }
 
-    private fun perform(action: GestureAction, item: IslandItem?, mode: Mode, swipeDown: Boolean = false) {
+    private fun perform(action: GestureAction, item: IslandItem?, mode: Mode, swipeDown: Boolean = false, step: Int = 1) {
         item ?: return
         when (action) {
             GestureAction.NONE -> Unit
@@ -463,7 +465,12 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
             GestureAction.OPEN_APP -> openApp(item)
             GestureAction.PLAY_PAUSE -> if (item.kind == Kind.MEDIA) onMedia(item, MediaCmd.PLAY_PAUSE) else expand(item.id)
             GestureAction.NEXT_ACTIVITY -> {
-                Haptics.tick(); collapse(silent = true); IslandStore.cycle()
+                val open = mode == Mode.EXPANDED && expandedId.value == item.id
+                if (IslandStore.state.value.transient != null) return
+                val next = IslandStore.step(step) ?: return
+                Haptics.tick()
+                // Con la tarjeta abierta se pasa a la siguiente sin cerrarla (los puntos dicen en cuál estás).
+                if (open) { fullMedia.value = false; endReply(); expandedId.value = next.id; scheduleCollapse() } else collapse(silent = true)
             }
             GestureAction.DISMISS -> when {
                 !item.kind.persistent -> { collapse(silent = true); Haptics.tick(); IslandStore.dismissTransient(item.id) }

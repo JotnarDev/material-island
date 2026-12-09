@@ -166,6 +166,9 @@ data class IslandUi(
     /** Hacia dónde se cambió la última vez (1 = siguiente, -1 = anterior), para la animación. */
     val glanceDir: Int = 1,
     val glanceCount: Int = 0,
+    /** Actividades en curso y cuál se ve, para los puntos de página de la tarjeta abierta. */
+    val pageCount: Int = 0,
+    val pageIndex: Int = -1,
 )
 
 interface IslandCallbacks {
@@ -214,6 +217,7 @@ private val CallGreen = Color(0xFF1E8E3E)
 private val CallRed = Color(0xFFD93025)
 private val SoftGreen = Color(0xFF6DD58C)
 private val SoftRed = Color(0xFFFFB4AB)
+private val TorchAmber = Color(0xFFFFD54F)
 
 @Immutable
 data class IslandPalette(
@@ -870,6 +874,10 @@ private fun CompactLeft(item: IslandItem, p: IslandPalette, size: Dp, s: IslandS
             else Icon(Icons.Rounded.Navigation, null, tint = p.onAccentContainer, modifier = Modifier.size(size * 0.62f))
         }
         Kind.TRIP -> TripCompactIcon(item, p, size)
+        Kind.TORCH -> Box(Modifier.size(size).clip(CircleShape).background(TorchAmber), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.FlashlightOn, null, tint = Color.Black, modifier = Modifier.size(size * 0.62f))
+        }
+        Kind.MISSED_CALL -> PulsingShapeIcon(Icons.Rounded.PhoneMissed, CallRed, Color.White, size, false)
         else -> AppOrKindIcon(item, p, size)
     }
 }
@@ -888,6 +896,8 @@ private fun CompactRight(item: IslandItem, p: IslandPalette, size: Dp) {
         Kind.PRIVACY -> PrivacyCompactRight(item, size)
         Kind.TIMER -> T(chronoText(item, rememberNow()) ?: item.compactText ?: item.title)
         Kind.NAVIGATION, Kind.TRIP -> T(item.compactText ?: item.title)
+        Kind.TORCH -> T(item.compactText, TorchAmber)
+        Kind.MISSED_CALL -> T(item.compactText ?: item.title, SoftRed)
         Kind.PROGRESS, Kind.LIVE -> when {
             item.indeterminate -> LoadingIndicator(Modifier.size(size), color = p.accent)
             item.progress >= 0f -> Box(contentAlignment = Alignment.Center) {
@@ -1237,6 +1247,25 @@ private fun Card(
                     }
                 }
             }
+        }
+        if (ui.pageCount >= 2 && item.kind.persistent && ui.pageIndex >= 0) PageDots(ui.pageCount, ui.pageIndex, p)
+    }
+}
+
+/** Puntos de página: cuántas actividades hay y en cuál estás. Deslizar de lado pasa a la siguiente. */
+@Composable
+private fun PageDots(count: Int, index: Int, p: IslandPalette) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(count.coerceAtMost(6)) { i ->
+            val active = i == index
+            val w by androidx.compose.animation.core.animateDpAsState(
+                if (active) 16.dp else 6.dp, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 800f), label = "dot",
+            )
+            Box(Modifier.width(w).height(6.dp).clip(CircleShape).background(if (active) p.accent else p.track))
         }
     }
 }

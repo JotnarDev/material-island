@@ -42,6 +42,8 @@ object NotificationParser {
         "(?i)\\b(paid|payment|pago|pagado|pagaste|compra|purchase|transacci[oó]n|transaction|cobro|charged)\\b",
     )
     private val AMOUNT = Regex("(US\\$|CA\\$|MX\\$|\\$|€|£|₹)\\s?[0-9][0-9.,]*")
+    private val MISSED = Regex("(?i)(missed|perdid|n[aã]o atendid)")
+    private val MISSED_COUNT = Regex("(\\d+)\\s")
     private val RECORDER = Regex("(?i)(screenrecorder|soundrecorder|voicerecorder|recorder)")
 
     // Inspirado en el diccionario de LiveBridge: palabras que delatan un código de verificación.
@@ -113,6 +115,25 @@ object NotificationParser {
         val id = "n:" + sbn.key
         val now = System.currentTimeMillis()
         val shortCritical = ex.getCharSequence("android.shortCriticalText")?.toString()
+
+        // ── Llamadas perdidas ────────────────────────────────────────────
+        // Se quedan en la isla (con devolver la llamada) hasta que se borra la notificación del teléfono.
+        if (cat == Notification.CATEGORY_MISSED_CALL) {
+            if (!s.missedCalls) return Result.Ignore
+            // El Teléfono de Google pone "Llamada perdida" de título y el contacto en el texto; otras apps, al revés.
+            val generic = title == null || MISSED.containsMatchIn(title)
+            val caller = personName(ex) ?: (if (generic) text?.lineSequence()?.firstOrNull() else title) ?: label
+            val count = MISSED_COUNT.find(title.orEmpty())?.groupValues?.get(1)?.toIntOrNull()
+            return Result.Live(
+                IslandItem(
+                    id = id, kind = Kind.MISSED_CALL, pkg = pkg, appLabel = label, appIcon = icon,
+                    title = caller, text = if (generic) title ?: "Missed call" else (text ?: "Missed call"),
+                    image = large, compactText = "${count ?: 1}", // contador, como un globo: el nombre no cabe en alas estrechas
+                    actions = actions.filter { it.onReply == null }.take(2), contentIntent = n.contentIntent,
+                    contentHash = Objects.hash(caller, title, text), postedAt = sbn.postTime,
+                ),
+            )
+        }
 
         // ── Llamadas ─────────────────────────────────────────────────────
         if (cat == Notification.CATEGORY_CALL || callType != 0) {

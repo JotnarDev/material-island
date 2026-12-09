@@ -22,6 +22,10 @@ enum class Kind(val priority: Int, val persistent: Boolean) {
     LIVE(65, true),
     MEDIA(60, true),
     PROGRESS(50, true),
+    /** Linterna encendida (desde la isla, los ajustes rápidos o cualquier app). */
+    TORCH(8, true),
+    /** Llamada perdida: se queda hasta que se borra su notificación. */
+    MISSED_CALL(6, true),
     /** Cámara o micrófono en uso: prioridad baja, así otra actividad la deja como burbuja al lado. */
     PRIVACY(5, true),
 
