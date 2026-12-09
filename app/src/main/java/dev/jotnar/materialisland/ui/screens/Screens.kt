@@ -340,6 +340,16 @@ fun GesturesScreen(onBack: () -> Unit) {
             { ChoiceRow("Swipe down", g, s.swipeDown, { it.label }, Icons.Rounded.SwipeDown) { v -> set { it.copy(swipeDown = v) } } },
             { ChoiceRow("Swipe sideways", g, s.swipeSideways, { it.label }, Icons.Rounded.Swipe) { v -> set { it.copy(swipeSideways = v) } } },
         )
+        GroupTitle("Music")
+        Group(
+            {
+                SwitchRow(
+                    "Music gestures", s.mediaGestures,
+                    "On the small island: swipe right for the next song, left to restart it or go back, up to pause or play",
+                    Icons.Rounded.MusicNote,
+                ) { v -> set { it.copy(mediaGestures = v) } }
+            },
+        )
         GroupTitle("At rest (on the camera)")
         Group(
             { ChoiceRow("Tap the camera", i, s.idleTap, { it.label }, Icons.Rounded.CameraFront) { v -> set { it.copy(idleTap = v) } } },

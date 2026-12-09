@@ -6,6 +6,8 @@ package dev.jotnar.materialisland.i18n
  */
 internal object PtBr {
     val exact: Map<String, String> = hashMapOf(
+        "Music gestures" to "Gestos de música",
+        "On the small island: swipe right for the next song, left to restart it or go back, up to pause or play" to "Na ilha pequena: deslize para a direita para a próxima música, para a esquerda para voltar ao início ou à anterior e para cima para pausar ou tocar",
         "Call back" to "Retornar chamada",
         "Missed calls" to "Chamadas perdidas",
         "Stay in the island with Call back until you clear them" to "Ficam na ilha com Retornar chamada até você limpá-las",

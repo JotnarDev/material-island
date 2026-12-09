@@ -234,6 +234,8 @@ data class IslandSettings(
     // ── Gestos ───────────────────────────────────────────────────────
     val tap: GestureAction = GestureAction.TOGGLE_EXPAND,
     val longPress: GestureAction = GestureAction.OPEN_APP,
+    /** Con música en la isla compacta: deslizar a la derecha = siguiente, a la izquierda = anterior, arriba = pausa. */
+    val mediaGestures: Boolean = true,
     val swipeUp: GestureAction = GestureAction.DISMISS,
     val swipeDown: GestureAction = GestureAction.TOGGLE_EXPAND,
     val swipeSideways: GestureAction = GestureAction.NEXT_ACTIVITY,

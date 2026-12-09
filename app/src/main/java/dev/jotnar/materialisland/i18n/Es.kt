@@ -3,6 +3,8 @@ package dev.jotnar.materialisland.i18n
 /** Diccionario inglés → español. Generado a partir de los textos de la app; claves idénticas al código. */
 internal object Es {
     val exact: Map<String, String> = hashMapOf(
+        "Music gestures" to "Gestos de música",
+        "On the small island: swipe right for the next song, left to restart it or go back, up to pause or play" to "En la isla pequeña: desliza a la derecha para la siguiente canción, a la izquierda para volver al principio o a la anterior, y hacia arriba para pausar o reproducir",
         "Call back" to "Devolver llamada",
         "Missed calls" to "Llamadas perdidas",
         "Stay in the island with Call back until you clear them" to "Se quedan en la isla con Devolver llamada hasta que las borres",

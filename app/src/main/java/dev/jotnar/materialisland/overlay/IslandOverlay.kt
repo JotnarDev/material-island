@@ -430,6 +430,19 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
             }
             return
         }
+        // Música en la isla compacta: controles con el dedo. Deslizar hacia abajo sigue abriendo la tarjeta,
+        // y la burbuja de al lado sigue sirviendo para cambiar de actividad.
+        if (item?.kind == Kind.MEDIA && mode == Mode.COMPACT && dir != Swipe.DOWN && SettingsStore.current.mediaGestures) {
+            onMedia(
+                item,
+                when (dir) {
+                    Swipe.RIGHT -> MediaCmd.NEXT
+                    Swipe.LEFT -> MediaCmd.PREV
+                    else -> MediaCmd.PLAY_PAUSE
+                },
+            )
+            return
+        }
         // La tarjeta de accesos no tiene actividad detrás: deslizar en vertical la cierra.
         if (expandedId.value == SHORTCUTS_ID && item == null) {
             if (dir == Swipe.UP || dir == Swipe.DOWN) collapse()
@@ -541,7 +554,8 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         when (cmd) {
             MediaCmd.PLAY_PAUSE -> if (m.playing) c.pause() else c.play()
             MediaCmd.NEXT -> c.skipToNext()
-            MediaCmd.PREV -> c.skipToPrevious()
+            // Como en los reproductores: pasados unos segundos vuelve al principio; si acaba de empezar, va a la anterior.
+            MediaCmd.PREV -> if (m.currentPosition() > RESTART_MS) c.seekTo(0) else c.skipToPrevious()
         }
     }
 
@@ -574,6 +588,8 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     }
 
     companion object {
+        /** Posición a partir de la cual «anterior» vuelve al principio de la canción. */
+        private const val RESTART_MS = 3_000L
         private const val TAG = "MaterialIsland"
     }
 }
