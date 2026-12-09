@@ -94,8 +94,8 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
     <td><img src="docs/screens/missed-expanded.png" alt="Llamada perdida con Devolver llamada y Mensaje"></td>
   </tr>
   <tr>
-    <td><img src="docs/screens/mirror-smile.png" alt="Tarjeta del espejo con el aro de luz encendido (foto de stock en lugar de la cámara)"></td>
-    <td valign="middle"><b>Espejo con aro de luz</b><br>Un acceso opcional de la cámara abre la cámara delantera en una tarjeta que sale de ella. El aro de luz pone el borde en blanco cálido y la pantalla al brillo máximo. Se cierra deslizando hacia arriba, tocando fuera o con la ✕, y también se cierra sola tras un minuto sin tocarla.<br><br><sub>Aquí la vista previa es una foto de stock (Authentic Stock, CC0, vía StockSnap); en el teléfono es tu cámara delantera. No se graba ni se guarda nada.</sub></td>
+    <td><img src="docs/screens/mirror-selfie.png" alt="Tarjeta del espejo con el aro de luz encendido (foto de stock en lugar de la cámara)"></td>
+    <td valign="middle"><b>Espejo con aro de luz</b><br>Un acceso opcional de la cámara abre la cámara delantera en una tarjeta que sale de ella. El aro de luz pone el borde en blanco cálido y la pantalla al brillo máximo. Se cierra deslizando hacia arriba, tocando fuera o con la ✕, y también se cierra sola tras un minuto sin tocarla.<br><br><sub>Aquí la vista previa es una foto de stock (Shixart1985, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, vía <a href="https://commons.wikimedia.org/w/index.php?curid=196293216">Wikimedia Commons</a>); en el teléfono es tu cámara delantera. No se graba ni se guarda nada.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screens/music-expanded.png" alt="Tarjeta de música"></td>

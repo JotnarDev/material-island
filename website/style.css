@@ -148,6 +148,7 @@ h3{font-size:28px;font-weight:600;letter-spacing:-.01em}
 .foot{padding:48px var(--margin) 32px;background:var(--ink);color:#E2E2E9}
 .foot-name{font-size:clamp(40px,9.5vw,160px);font-weight:600;letter-spacing:-.045em;line-height:.95;color:#A8C7FA}
 .foot-row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:32px;font-size:15px;color:#C3C6CF}
+.foot-credit{margin-top:16px;font-size:13px;color:#C3C6CF}.foot-credit a{color:inherit}
 .foot-row nav{display:flex;gap:20px;flex-wrap:wrap}
 .foot-row a{text-decoration:none}.foot-row a:hover{color:#fff;text-decoration:underline}
 
