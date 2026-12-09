@@ -102,7 +102,7 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
     <td><img src="docs/screens/missed-expanded.png" alt="Missed call with Call back and Message"></td>
   </tr>
   <tr>
-    <td><img src="docs/screens/mirror-expanded.png" alt="Mirror card with the ring light on (stock photo in place of the camera)"></td>
+    <td><img src="docs/screens/mirror-smile.png" alt="Mirror card with the ring light on (stock photo in place of the camera)"></td>
     <td valign="middle"><b>Mirror with a ring light</b><br>An optional shortcut on the camera opens the front camera in a card that grows out of it. The ring light turns the border warm white and the screen to full brightness. Close it with a swipe up, a tap outside or the ✕; it also closes by itself after a minute.<br><br><sub>The preview here is a stock photo (Authentic Stock, CC0, via StockSnap); on the phone it is your front camera. Nothing is recorded or saved.</sub></td>
   </tr>
   <tr>

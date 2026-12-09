@@ -52,7 +52,7 @@ const ACTS = [
   {img:'media/activities.webp', shape:'cookie9', en:['Several at once','Swipe the open card through them, with page dots'], es:['Varias a la vez','Desliza la tarjeta abierta para recorrerlas, con puntos de página']},
   {img:'media/music-gestures.webp', shape:'flower', en:['Music gestures','Swipe the pill: next, back, pause'], es:['Gestos de música','Desliza la píldora: siguiente, anterior, pausa']},
   {img:'media/flashlight.webp', shape:'sunny', en:['Flashlight','Swipe to change the brightness, tap to turn it off'], es:['Linterna','Desliza para cambiar el brillo, toca para apagarla']},
-  {img:'mirror-expanded', shape:'cookie12', en:['Mirror','Front camera with a ring light, from the camera'], es:['Espejo','Cámara delantera con aro de luz, desde la cámara']},
+  {img:'mirror-smile', shape:'cookie12', en:['Mirror','Front camera with a ring light, from the camera'], es:['Espejo','Cámara delantera con aro de luz, desde la cámara']},
   {img:'missed-expanded', shape:'gem', en:['Missed calls','Call back or text from the island'], es:['Llamadas perdidas','Devuelve la llamada o escribe desde la isla']},
 ];
 
