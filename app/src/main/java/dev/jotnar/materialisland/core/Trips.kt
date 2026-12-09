@@ -42,8 +42,12 @@ object Trips {
         val ride = type == TripInfo.Type.RIDE
         return if (ride) when {
             has("(driver|conductor|motorista|chofer)\\b.{0,30}(has arrived|arrived|ha llegado|lleg[oó]|chegou|is here|est[aá] aqu)") -> 1
-            has("you('ve| have) arrived|trip (completed|ended)|viaje (finalizado|terminado|completado)|llegaste|chegou ao destino|rate your") -> 3
-            has("on (your )?trip|en viaje|heading to|en ruta|to your destination|al destino|drop-?off|em viagem|enjoy your ride") -> 2
+            has("you('ve| have) arrived|trip (completed|ended)|ride (completed|ended)|viaje (finalizado|terminado|completado)|llegaste|chegou ao destino|rate your|how was your (ride|trip)") -> 3
+            has("on (your )?(trip|ride|way to)|en viaje|heading to|en ruta|to your destination|al destino|drop-?off|em viagem|enjoy your ride|riding to|en camino a |a caminho de ") -> 2
+            // Ya en el coche, Lyft y Uber dicen la hora de llegada al destino ("Arriving at 7:42 PM", "Arrive by 7:42").
+            // La recogida se anuncia en minutos ("arriving in 3 min") o como "pickup", así que una hora sin "pickup" es el viaje.
+            !has("pick ?-?up|recog|buscar|te busca") &&
+                has("(arriv(e|es|ing|al)|eta|llega(da|r[aá]s?)?|chega(da|r[aá])?)\\s*(at|by|a las|aprox\\.?|às|as|:)?\\s*\\d{1,2}:\\d{2}") -> 2
             has("arriv|on the way|en camino|llega en|arrives in|pick ?up|te recoge|recoger|a caminho|is coming|driver|conductor") -> 1
             else -> 0
         } else when {
@@ -59,7 +63,29 @@ object Trips {
     private val PLATE = Regex("\\b(?=[A-Z0-9 -]{5,9}\\b)(?=[A-Z0-9 -]*\\d)(?=[A-Z0-9 -]*[A-Z])[A-Z0-9]{2,4}[- ]?[A-Z0-9]{2,4}\\b")
     private val DRIVER = Regex("\\b([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})\\s+(?:is|está|esta|will|llega|llegará|chega|arrives|has)\\b")
 
-    fun parse(pkg: String, title: String?, text: String?, shortCritical: String?): TripInfo {
+    /**
+     * Última etapa vista de cada viaje (por notificación). Las apps a veces repiten un texto de una etapa anterior
+     * ("arriving" en pleno viaje), así que la etapa solo avanza. Se olvida a las 3 h o cuando el viaje terminó,
+     * porque algunas apps reusan la misma notificación para el viaje siguiente.
+     */
+    private class Seen(val stage: Int, val at: Long)
+    private val seen = object : LinkedHashMap<String, Seen>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Seen>?) = size > 16
+    }
+    private const val FORGET_MS = 3 * 60 * 60 * 1000L
+
+    /** La notificación del viaje se quitó: el siguiente empieza desde cero. */
+    @Synchronized fun forget(key: String) { seen.remove(key) }
+
+    @Synchronized private fun monotonic(key: String?, stage: Int, now: Long): Int {
+        if (key == null) return stage
+        val prev = seen[key]?.takeIf { now - it.at < FORGET_MS && it.stage < 3 }
+        val st = maxOf(stage, prev?.stage ?: 0)
+        seen[key] = Seen(st, now)
+        return st
+    }
+
+    fun parse(pkg: String, title: String?, text: String?, shortCritical: String?, key: String? = null, now: Long = System.currentTimeMillis()): TripInfo {
         val all = listOfNotNull(title, text).joinToString(" · ")
         val type = when {
             pkg in PACKAGE_APPS -> TripInfo.Type.PACKAGE
@@ -68,7 +94,7 @@ object Trips {
             else -> TripInfo.Type.FOOD
         }
         val ride = type == TripInfo.Type.RIDE
-        val st = stage(all, type)
+        val st = monotonic(key, stage(all, type), now)
         val eta = shortCritical?.takeIf { it.isNotBlank() }
             ?: MINUTES.find(all)?.let { "${it.groupValues[1]} min" }
             ?: CLOCK.find(all)?.let { m -> listOf(m.groupValues[1], m.groupValues[2].uppercase().replace(".", "").replace(" ", "")).filter { it.isNotEmpty() }.joinToString(" ") }

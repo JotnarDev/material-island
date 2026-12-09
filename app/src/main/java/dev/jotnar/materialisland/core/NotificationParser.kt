@@ -169,7 +169,7 @@ object NotificationParser {
         // ── Viajes y pedidos ─────────────────────────────────────────────
         if (ongoing && Trips.isTripApp(pkg) && (title != null || text != null)) {
             if (!s.trips) return Result.Ignore
-            val trip = Trips.parse(pkg, title, text, shortCritical)
+            val trip = Trips.parse(pkg, title, text, shortCritical, key = sbn.key)
             return Result.Live(
                 IslandItem(
                     id = id, kind = Kind.TRIP, pkg = pkg, appLabel = label, appIcon = icon,

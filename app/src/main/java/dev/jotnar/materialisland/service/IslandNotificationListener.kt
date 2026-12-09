@@ -71,6 +71,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         lastHash.remove(sbn.key)
+        dev.jotnar.materialisland.core.Trips.forget(sbn.key)
         IslandStore.removeUnread("n:" + sbn.key)
         IslandStore.remove("n:" + sbn.key)
         refreshStatusIcons()
