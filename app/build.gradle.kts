@@ -109,6 +109,10 @@ dependencies {
     implementation("androidx.savedstate:savedstate-ktx:1.5.0")
     implementation("androidx.graphics:graphics-shapes:1.1.0")
     implementation("androidx.palette:palette-ktx:1.1.0")
+    // Espejo (cámara delantera): solo vista previa, sin captura. Apache 2.0.
+    implementation("androidx.camera:camera-camera2:1.7.0")
+    implementation("androidx.camera:camera-lifecycle:1.7.0")
+    implementation("androidx.camera:camera-view:1.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.2")
     // Shizuku (opcional): da a la app los permisos de ADB sin ordenador. Apache 2.0.

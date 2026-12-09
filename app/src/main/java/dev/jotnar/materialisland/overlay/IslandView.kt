@@ -1197,6 +1197,7 @@ private fun shortcutIcon(a: IdleAction, torch: Boolean, ringer: Int): androidx.c
     IdleAction.QUICK_SETTINGS -> Icons.Rounded.Tune
     IdleAction.LOCK_SCREEN -> Icons.Rounded.Lock
     IdleAction.OPEN_ISLAND_APP -> Icons.Rounded.Settings
+    IdleAction.MIRROR -> Icons.Rounded.Face
     else -> Icons.Rounded.Apps
 }
 

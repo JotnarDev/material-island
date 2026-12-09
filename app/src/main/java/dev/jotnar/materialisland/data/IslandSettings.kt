@@ -93,6 +93,7 @@ enum class IdleAction(val label: String) {
     QUICK_SETTINGS("Quick settings"),
     LOCK_SCREEN("Lock screen"),
     OPEN_ISLAND_APP("Open Material Island"),
+    MIRROR("Mirror"),
     ;
 
     companion object {

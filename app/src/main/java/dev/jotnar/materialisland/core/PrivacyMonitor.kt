@@ -54,7 +54,8 @@ class PrivacyMonitor(private val ctx: Context) {
     }
 
     private fun update() {
-        val cam = busyCameras.isNotEmpty()
+        // El espejo de la propia app no cuenta: ya se ve en pantalla quién usa la cámara.
+        val cam = busyCameras.isNotEmpty() && !dev.jotnar.materialisland.ui.MirrorActivity.open
         if (!SettingsStore.current.privacyIndicator || (!cam && !micOn)) {
             startedWith = null
             IslandStore.remove(ID)

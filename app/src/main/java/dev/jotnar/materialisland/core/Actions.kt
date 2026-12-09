@@ -98,6 +98,7 @@ object Actions {
             IdleAction.NOTIFICATIONS -> service?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
             IdleAction.QUICK_SETTINGS -> service?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
             IdleAction.LOCK_SCREEN -> service?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
+            IdleAction.MIRROR -> start(Intent(ctx, dev.jotnar.materialisland.ui.MirrorActivity::class.java))
             IdleAction.OPEN_ISLAND_APP -> ctx.startActivity(
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )

@@ -6,6 +6,11 @@ package dev.jotnar.materialisland.i18n
  */
 internal object PtBr {
     val exact: Map<String, String> = hashMapOf(
+        "Mirror" to "Espelho",
+        "Ring light" to "Anel de luz",
+        "Ring light on" to "Anel de luz ligado",
+        "The mirror needs the camera. Nothing is recorded or saved." to "O espelho precisa da câmera. Nada é gravado nem salvo.",
+        "The camera is busy" to "A câmera está em uso",
         "Swipe sideways on the island to change the brightness" to "Deslize para o lado na ilha para mudar o brilho",
         "Music gestures" to "Gestos de música",
         "On the small island: swipe right for the next song, left to restart it or go back, up to pause or play" to "Na ilha pequena: deslize para a direita para a próxima música, para a esquerda para voltar ao início ou à anterior e para cima para pausar ou tocar",

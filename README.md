@@ -46,6 +46,7 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 
 - **Notification access** reads the notifications of apps that are playing, calling, timing or navigating, so the island can show them. Nothing is stored or sent anywhere.
 - **Accessibility service** is only used to draw the island over the status bar and to know which app is in front (to hide music while its own app is open). It never reads what's on your screen.
+- **Camera, only for the optional mirror.** Asked the first time you open the *Mirror* shortcut. It's a live preview of the front camera: nothing is recorded or saved.
 - **ADB and Shizuku are optional.** They only skip Android's "restricted settings" screen and enable extras like *Island first* or hiding Android's own notification icons. With [Shizuku](https://shizuku.rikka.app/) the app does it for you, no computer needed.
 - **You can check all of this.** The code is open: see [How it works](#how-it-works) and [`service/`](app/src/main/java/dev/jotnar/materialisland/service/).
 
@@ -140,6 +141,7 @@ And also:
 - A **second activity** sits next to the island as a small bubble. Tap it to swap. With the card open, **swipe sideways** to go through all of them; page dots show where you are.
 - **Music gestures** on the small island: swipe right for the next song, left to restart it or go back, up to pause or play.
 - **Configurable gestures** on the island (tap, hold, swipe in every direction) and on the resting camera (flashlight, screenshot, quick settings…).
+- **Mirror with a ring light.** An optional shortcut opens the front camera in a card that grows out of the camera. The ring light turns its border warm white and the screen to full brightness for low light. Nothing is recorded or saved.
 - **Hides itself** in landscape, in fullscreen video and games, and on the lock screen.
 - Respects **Do Not Disturb**. Haptics use the Pixel's vibration primitives.
 - **Zero frames when idle.** Nothing animates unless something is playing.

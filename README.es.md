@@ -46,6 +46,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 
 - **Acceso a notificaciones** lee las notificaciones de las apps que reproducen, llaman, cuentan tiempo o navegan, para mostrarlas en la isla. No se guarda ni se envía nada.
 - **Servicio de accesibilidad** solo sirve para dibujar la isla sobre la barra de estado y saber qué app está delante (para ocultar la música si su app está abierta). Nunca lee lo que hay en tu pantalla.
+- **Cámara, solo para el espejo opcional.** Se pide la primera vez que abres el acceso *Espejo*. Es una vista previa de la cámara delantera: no se graba ni se guarda nada.
 - **ADB y Shizuku son opcionales.** Solo evitan la pantalla de "ajustes restringidos" de Android y activan extras como *La isla primero* u ocultar los iconos de notificaciones de Android. Con [Shizuku](https://shizuku.rikka.app/) la app lo hace sola, sin ordenador.
 - **Puedes comprobarlo.** El código es abierto: mira las [notas técnicas](#notas-técnicas) y [`service/`](app/src/main/java/dev/jotnar/materialisland/service/).
 
@@ -121,7 +122,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 | Sistema | Batería baja, modo de sonido, avión, auriculares con cable | — |
 
 Además: burbujas de mensajes sin leer a la izquierda de la isla (tocar = leer/responder en la isla, mantener = abrir la app), segunda actividad como burbuja al lado (tócala para cambiar; con la tarjeta abierta, desliza de lado para recorrerlas todas, con puntos de página), gestos de música en la isla pequeña (derecha = siguiente, izquierda = principio o anterior, arriba = pausa), gestos configurables,
-gestos sobre la cámara en reposo (linterna, captura…), se oculta en horizontal / pantalla completa,
+gestos sobre la cámara en reposo (linterna, captura, espejo con aro de luz…), se oculta en horizontal / pantalla completa,
 respeta No molestar y vibra con las primitivas hápticas del Pixel.
 
 Tres estilos de apertura: *Estirar* (el agujero de la cámara se estira en una píldora), *Gota líquida* y *Barra líquida*

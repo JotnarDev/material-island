@@ -9,6 +9,11 @@
     <!-- Opcional: "usar mi ubicación aproximada" para el clima. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Solo para el espejo (opcional): vista previa de la cámara delantera; nada se graba ni se guarda.
+         Se pide la primera vez que se abre el espejo. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <!-- At a glance: próximos eventos del calendario del teléfono (solo lectura, nada sale del teléfono). -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -56,6 +61,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.MirrorActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.mirror"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.MaterialIsland.Mirror" />
 
         <service
             android:name=".service.IslandAccessibilityService"

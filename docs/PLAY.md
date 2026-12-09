@@ -35,5 +35,6 @@
 - **Collected, shared with Google (AdMob):** device or other IDs (advertising ID), app interactions, diagnostics. Purposes: advertising and analytics; fraud prevention. Collection is optional only where consent applies (EEA/UK): answer "required" unless you choose otherwise.
 - **Location (approximate):** only if the user enables At a glance and taps *Use my location*. It is sent to Open-Meteo to get the weather. Not stored, not used for ads.
 - **Notifications and accessibility data:** processed only on the device, never collected. Declare nothing for them.
+- **Camera (since 1.8.0):** only the optional Mirror shortcut shows a live front-camera preview; nothing is captured, stored or sent. Photos and videos are not collected: declare nothing.
 - **Encryption in transit:** yes (HTTPS).
 - **Deletion:** no account and no server-side data, so there is nothing to delete.
