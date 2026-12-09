@@ -64,6 +64,13 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
     <td valign="top"><b>Llamadas</b><br>Contesta desde la isla y el tiempo de llamada queda en una píldora compacta.<br><br><img src="docs/gifs/call.gif" alt="Incoming call answered from the island"></td>
     <td valign="top"><b>Mensajes</b><br>Un banner con responder y marcar como leído que vuelve a la cámara.<br><br><img src="docs/gifs/message.gif" alt="Message banner"></td>
   </tr>
+  <tr>
+    <td valign="top"><b>Brillo de la linterna</b><br>Con la linterna encendida, desliza de lado sobre su píldora para bajar o subir el brillo, y apágala desde la tarjeta.<br><br><img src="docs/gifs/flashlight.gif" alt="Píldora de la linterna: deslizar cambia el brillo y la tarjeta la apaga"></td>
+    <td valign="top"><b>Todas tus actividades, a un deslizamiento</b><br>Una llamada perdida, un temporizador y tu música a la vez: desliza la tarjeta abierta para pasar de una a otra, con puntos de página.<br><br><img src="docs/gifs/activities.gif" alt="Tarjetas de llamada perdida, música y temporizador con puntos de página"></td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top"><b>Gestos de música</b><br>En la isla pequeña: desliza a la derecha para la siguiente canción, a la izquierda para volver al principio o a la anterior, y hacia arriba para pausar o reproducir.<br><br><img src="docs/gifs/music-gestures.gif" width="480" alt="Deslizar la píldora de música: siguiente, anterior, pausa y reproducir"></td>
+  </tr>
 </table>
 
 ## Capturas
@@ -80,6 +87,10 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
   <tr>
     <td><img src="docs/screens/privacy-expanded.png" alt="Cámara y micrófono en uso"></td>
     <td><img src="docs/screens/liquid-bar.png" alt="Barra líquida en reposo y recogida en la cámara con la isla debajo"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screens/torch-expanded.png" alt="Tarjeta de la linterna con su brillo y el botón Apagar"></td>
+    <td><img src="docs/screens/missed-expanded.png" alt="Llamada perdida con Devolver llamada y Mensaje"></td>
   </tr>
   <tr>
     <td><img src="docs/screens/music-expanded.png" alt="Tarjeta de música"></td>
@@ -105,9 +116,11 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 | Viajes y pedidos | Vehículo y hora de llegada | Ruta por etapas, conductor y matrícula (Uber, DiDi, Rappi, DoorDash, Amazon…) |
 | Bluetooth | Aparato y batería | Audífonos, auriculares, parlante o laptop animados, con izquierdo, derecho y estuche |
 | Privacidad | Punto verde mientras se usa la cámara o el micrófono | Qué sensor y qué app estaba abierta |
+| Llamadas perdidas | Icono rojo con un contador hasta que las borres | Quién llamó, con Devolver llamada y Mensaje |
+| Linterna | Píldora ámbar con un medidor de brillo; desliza de lado para cambiarlo (teléfonos con flash regulable, como los Pixel) | Brillo y botón Apagar |
 | Sistema | Batería baja, modo de sonido, avión, auriculares con cable | — |
 
-Además: burbujas de mensajes sin leer a la izquierda de la isla (tocar = leer/responder en la isla, mantener = abrir la app), segunda actividad como burbuja al lado (tócala para cambiar), gestos configurables,
+Además: burbujas de mensajes sin leer a la izquierda de la isla (tocar = leer/responder en la isla, mantener = abrir la app), segunda actividad como burbuja al lado (tócala para cambiar; con la tarjeta abierta, desliza de lado para recorrerlas todas, con puntos de página), gestos de música en la isla pequeña (derecha = siguiente, izquierda = principio o anterior, arriba = pausa), gestos configurables,
 gestos sobre la cámara en reposo (linterna, captura…), se oculta en horizontal / pantalla completa,
 respeta No molestar y vibra con las primitivas hápticas del Pixel.
 

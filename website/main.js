@@ -49,6 +49,10 @@ const ACTS = [
   {img:'buds-expanded', shape:'cookie4', en:['Earbuds','Battery of each bud and the case'], es:['Auriculares','Batería de cada auricular y del estuche']},
   {img:'speaker-expanded', shape:'sunny', en:['Speakers & laptops','Connected devices and their battery'], es:['Altavoces y portátiles','Dispositivos conectados y su batería']},
   {img:'privacy-expanded', shape:'clover4', en:['Camera & mic','Which app is using them, right now'], es:['Cámara y micro','Qué app los está usando, ahora mismo']},
+  {img:'media/activities.webp', shape:'cookie9', en:['Several at once','Swipe the open card through them, with page dots'], es:['Varias a la vez','Desliza la tarjeta abierta para recorrerlas, con puntos de página']},
+  {img:'media/music-gestures.webp', shape:'flower', en:['Music gestures','Swipe the pill: next, back, pause'], es:['Gestos de música','Desliza la píldora: siguiente, anterior, pausa']},
+  {img:'media/flashlight.webp', shape:'sunny', en:['Flashlight','Swipe to change the brightness, tap to turn it off'], es:['Linterna','Desliza para cambiar el brillo, toca para apagarla']},
+  {img:'missed-expanded', shape:'gem', en:['Missed calls','Call back or text from the island'], es:['Llamadas perdidas','Devuelve la llamada o escribe desde la isla']},
 ];
 
 const STYLES = {

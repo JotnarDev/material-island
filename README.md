@@ -64,6 +64,13 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
     <td valign="top"><b>Calls</b><br>Answer from the island, then keep the call timer in a compact pill.<br><br><img src="docs/gifs/call.gif" alt="Incoming call answered from the island"></td>
     <td valign="top"><b>Messages</b><br>A banner with reply and mark-as-read that goes back into the camera.<br><br><img src="docs/gifs/message.gif" alt="Message banner"></td>
   </tr>
+  <tr>
+    <td valign="top"><b>Flashlight brightness</b><br>While the flashlight is on, swipe sideways on its pill to dim or brighten it, then turn it off from the card.<br><br><img src="docs/gifs/flashlight.gif" alt="Flashlight pill: swiping changes the brightness, then the card turns it off"></td>
+    <td valign="top"><b>Every activity, one swipe away</b><br>A missed call, a timer and your music at once: swipe the open card to go through them, with page dots.<br><br><img src="docs/gifs/activities.gif" alt="Missed call, music and timer cards with page dots, switched by swiping"></td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top"><b>Music gestures</b><br>On the small island: swipe right for the next song, left to restart it or go back, up to pause or play.<br><br><img src="docs/gifs/music-gestures.gif" width="480" alt="Swiping the music pill: next song, previous song, pause and play"></td>
+  </tr>
 </table>
 
 ## Screenshots
@@ -88,6 +95,10 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
   <tr>
     <td><img src="docs/screens/privacy-expanded.png" alt="Camera and microphone in use"></td>
     <td><img src="docs/screens/liquid-bar.png" alt="Liquid bar at rest, then shrunk into the camera with the island below"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screens/torch-expanded.png" alt="Flashlight card with its brightness and a Turn off button"></td>
+    <td><img src="docs/screens/missed-expanded.png" alt="Missed call with Call back and Message"></td>
   </tr>
   <tr>
     <td><img src="docs/screens/msg-expanded.png" alt="Message with quick reply"></td>
@@ -116,6 +127,8 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 | **Rides & deliveries** | Vehicle and arrival time | Route with stages, driver and plate (Uber, DiDi, Rappi, DoorDash, Amazon…) |
 | **Bluetooth** | Device and battery | Animated earbuds, headphones, speaker or laptop with left, right and case levels |
 | **Privacy** | Green dot while the camera or microphone is in use | Which sensor and the app that was open |
+| **Missed calls** | Red icon with a counter until you clear them | Caller with Call back and Message |
+| **Flashlight** | Amber pill with a brightness meter; swipe sideways to change it (phones with an adjustable flash, like Pixel) | Brightness and a Turn off button |
 | **System** | Low battery, ringer mode, airplane mode, wired headphones | — |
 
 And also:
@@ -124,7 +137,8 @@ And also:
 - **English, Spanish and Brazilian Portuguese.** Follows the phone's language, or pick it for the app alone in Android's settings.
 - **Setup guide.** A short wizard on first launch walks you through each permission.
 - **Island first.** Turns off the system's pop-up notifications so the island is the only alert surface. They come back by themselves if the island stops.
-- A **second activity** sits next to the island as a small bubble. Tap it to swap.
+- A **second activity** sits next to the island as a small bubble. Tap it to swap. With the card open, **swipe sideways** to go through all of them; page dots show where you are.
+- **Music gestures** on the small island: swipe right for the next song, left to restart it or go back, up to pause or play.
 - **Configurable gestures** on the island (tap, hold, swipe in every direction) and on the resting camera (flashlight, screenshot, quick settings…).
 - **Hides itself** in landscape, in fullscreen video and games, and on the lock screen.
 - Respects **Do Not Disturb**. Haptics use the Pixel's vibration primitives.
