@@ -205,6 +205,28 @@ otherwise show an ADB command:
 
 The first time, Shizuku asks you to allow Material Island. Everything keeps working without it.
 
+#### Starting Shizuku after a restart
+
+Shizuku stops every time the phone restarts. Start it again, then open Material Island once so it hides the icons.
+
+**On the phone (pair once, Android 11+, needs Wi-Fi):**
+
+1. Go to **Settings → System → Developer options → Wireless debugging**, turn it on and tap
+   **Pair device with pairing code**.
+2. Keep that screen open, open Shizuku and tap **Pair**. Type the 6-digit code into Shizuku's notification.
+3. From then on, after each restart: open Shizuku, tap **Start**, then open Material Island.
+
+If Shizuku says *"Please go through the pairing step first"*, it was never paired on this phone (for example,
+because it was first started from a computer). Do steps 1–2 once, or start it from a computer instead.
+
+**From a computer (USB debugging on):**
+
+```bash
+adb shell "$(adb shell pm path moe.shizuku.privileged.api | sed 's/^package://; s/base\.apk$//')lib/arm64/libshizuku.so"
+```
+
+It should end with `shizuku_starter exit with 0`. Then open Material Island once.
+
 ### Grant permissions over ADB
 
 This also skips Android's "restricted setting" warning:

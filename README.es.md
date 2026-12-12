@@ -206,6 +206,28 @@ restringidos" (**Desbloquear con Shizuku**), en **Comportamiento → Conceder co
 **Actividades → Ocultar los iconos de notificaciones de Android**. Shizuku pierde el acceso al reiniciar el teléfono:
 después de reiniciar, inicia Shizuku y abre Material Island una vez para volver a ocultarlos.
 
+#### Iniciar Shizuku después de reiniciar
+
+Shizuku se detiene cada vez que reinicias el teléfono. Vuelve a iniciarlo y abre Material Island una vez para que oculte los iconos.
+
+**Desde el teléfono (se empareja una sola vez, Android 11+, necesita Wi-Fi):**
+
+1. Ve a **Ajustes → Sistema → Opciones para desarrolladores → Depuración inalámbrica**, actívala y toca
+   **Vincular dispositivo con código de vinculación**.
+2. Sin cerrar esa pantalla, abre Shizuku y toca **Emparejar**. Escribe el código de 6 cifras en la notificación de Shizuku.
+3. Desde entonces, después de cada reinicio: abre Shizuku, toca **Iniciar** y luego abre Material Island.
+
+Si Shizuku dice *"Please go through the pairing step first"*, nunca se emparejó en este teléfono (por ejemplo,
+porque la primera vez se inició desde un ordenador). Haz los pasos 1 y 2 una vez, o inícialo desde un ordenador.
+
+**Desde un ordenador (con la depuración USB activada):**
+
+```bash
+adb shell "$(adb shell pm path moe.shizuku.privileged.api | sed 's/^package://; s/base\.apk$//')lib/arm64/libshizuku.so"
+```
+
+Debe terminar con `shizuku_starter exit with 0`. Después abre Material Island una vez.
+
 Permisos por ADB (evita los pasos manuales y el aviso de "ajuste restringido"):
 
 ```bash
