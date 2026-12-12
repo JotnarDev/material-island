@@ -24,6 +24,13 @@ const ES = {
   'inst.2.t':'Sigue la guía de inicio','inst.2.d':'Te lleva paso a paso por el acceso a notificaciones y el servicio de accesibilidad.',
   'inst.3.t':'Si un interruptor sale en gris','inst.3.d':'Android 13+ lo bloquea en apps instaladas a mano: Ajustes → Aplicaciones → Material Island → ⋮ → Permitir ajustes restringidos.',
   'inst.xiaomi':'<b>Xiaomi, Redmi y POCO:</b> activa también el Inicio automático y pon el Ahorro de batería en Sin restricciones. La app te muestra un atajo para cada uno.',
+  'shz.t':'¿Usas Shizuku? Inícialo de nuevo después de reiniciar',
+  'shz.lead':'Shizuku se detiene cada vez que reinicias el teléfono. Vuelve a iniciarlo y abre Material Island una vez para que oculte otra vez los iconos de notificaciones de Android.',
+  'shz.1':'Empareja una sola vez (Android 11+, Wi-Fi): <b>Ajustes → Sistema → Opciones para desarrolladores → Depuración inalámbrica</b>, actívala y toca <b>Vincular dispositivo con código de vinculación</b>.',
+  'shz.2':'Sin cerrar esa pantalla, abre Shizuku y toca <b>Emparejar</b>. Escribe el código de 6 cifras en la notificación de Shizuku.',
+  'shz.3':'Después de cada reinicio: abre Shizuku, toca <b>Iniciar</b> y luego abre Material Island.',
+  'shz.err':'Si Shizuku dice <i>“Please go through the pairing step first”</i>, nunca se emparejó en este teléfono. Haz los pasos 1 y 2 una vez, o inícialo desde un ordenador con la depuración USB activada:',
+  'shz.ok':'Debe terminar con <code>shizuku_starter exit with 0</code>.',
   'inst.adb':'¿Prefieres ADB? Una línea lo concede todo y se salta la pantalla de ajustes restringidos:',
   'foot.made':'Hecho por JotnarDev. Licencia MIT. Sin relación con Google.','foot.issues':'Reportar un problema','foot.privacy':'Política de privacidad','foot.photo':'Foto de la tarjeta del Espejo:'
 };

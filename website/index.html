@@ -131,6 +131,18 @@
         <p data-i18n="inst.xiaomi"><b>Xiaomi, Redmi and POCO:</b> also turn on Autostart and set Battery saver to No restrictions. The app shows a shortcut for each.</p>
         <p data-i18n="inst.adb">Prefer ADB? One line grants everything and skips the restricted-settings screen:</p>
         <pre><code>adb shell settings put secure enabled_accessibility_services dev.jotnar.materialisland/dev.jotnar.materialisland.service.IslandAccessibilityService</code></pre>
+        <details class="shizuku">
+          <summary data-i18n="shz.t">Using Shizuku? Start it again after a restart</summary>
+          <p data-i18n="shz.lead">Shizuku stops every time the phone restarts. Start it again, then open Material Island once so it hides Android's notification icons again.</p>
+          <ol>
+            <li data-i18n="shz.1">Pair once (Android 11+, Wi-Fi): <b>Settings → System → Developer options → Wireless debugging</b>, turn it on and tap <b>Pair device with pairing code</b>.</li>
+            <li data-i18n="shz.2">Keep that screen open, open Shizuku and tap <b>Pair</b>. Type the 6-digit code into Shizuku's notification.</li>
+            <li data-i18n="shz.3">After each restart: open Shizuku, tap <b>Start</b>, then open Material Island.</li>
+          </ol>
+          <p data-i18n="shz.err">If Shizuku says <i>“Please go through the pairing step first”</i>, it was never paired on this phone. Do steps 1–2 once, or start it from a computer with USB debugging on:</p>
+          <pre><code>adb shell "$(adb shell pm path moe.shizuku.privileged.api | sed 's/^package://; s/base\.apk$//')lib/arm64/libshizuku.so"</code></pre>
+          <p data-i18n="shz.ok">It should end with <code>shizuku_starter exit with 0</code>.</p>
+        </details>
         <div class="actions">
           <a class="btn btn-filled btn-l" href="https://github.com/JotnarDev/material-island/releases/latest" data-i18n="cta.apk">Download the APK</a>
           <a class="btn btn-outlined btn-l" href="https://github.com/JotnarDev/material-island#install" data-i18n="cta.guide">Full install guide</a>

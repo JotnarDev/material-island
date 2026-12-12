@@ -142,6 +142,12 @@ h3{font-size:28px;font-weight:600;letter-spacing:-.01em}
 .steps b{font-size:21px;font-weight:600}
 .steps span{color:var(--on-surface-v)}
 .install-side p+p{margin-top:16px}
+.shizuku{margin-top:20px;background:var(--s-low);border-radius:20px;padding:4px 20px}
+.shizuku summary{cursor:pointer;font-weight:600;padding:14px 0;list-style-position:outside}
+.shizuku[open]{padding-bottom:18px}
+.shizuku ol{margin:12px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.shizuku p{margin-top:12px;color:var(--on-surface-v)}
+.shizuku code{font-size:13px}
 .install-side pre{margin-top:12px;background:var(--s-high);border-radius:16px;padding:16px;overflow-x:auto;font-size:13px;line-height:1.5}
 
 /* Footer: the wordmark set large */
