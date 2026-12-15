@@ -25,11 +25,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JotnarDev/material-island/releases/latest"><img alt="Download APK" height="40" src="https://img.shields.io/github/v/release/JotnarDev/material-island?style=for-the-badge&label=Download%20APK&logo=android&logoColor=white&color=1A73E8"></a>
-  &nbsp;
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JotnarDev/material-island"><img alt="Get it on Obtainium" height="40" src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"></a>
+  <a href="https://github.com/JotnarDev/material-island/releases/latest"><img alt="Download APK" width="445" align="middle" src="https://img.shields.io/github/v/release/JotnarDev/material-island?style=for-the-badge&label=Download%20APK&logo=android&logoColor=white&color=1A73E8"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JotnarDev/material-island"><img alt="Get it on Obtainium" height="90" align="middle" src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"></a>
   <br>
-  <sub>Android 12+ · ~3 MB · no account · updates itself from GitHub</sub>
+  <sub>Android 12+ · ~5 MB · no account · updates itself from GitHub</sub>
+</p>
+
+<p align="center">
+  <img alt="Google Play (coming soon)" height="90" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png">
+  <img alt="F-Droid (coming soon)" height="90" src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png">
+  <br>
+  <sub><b>Coming soon</b> to Google Play and F-Droid</sub>
 </p>
 
 <p align="center">If you like it, a ⭐ helps more people find it.</p>
