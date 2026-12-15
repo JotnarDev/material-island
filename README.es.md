@@ -33,7 +33,7 @@
 
 <p align="center">
   <img alt="Google Play (coming soon)" height="90" src="docs/badges/google-play-soon.png">
-  <img alt="F-Droid (coming soon)" height="90" src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png">
+  <img alt="F-Droid (coming soon)" height="90" src="docs/badges/f-droid-soon.png">
   <br>
   <sub><b>Coming soon</b> to Google Play and F-Droid</sub>
 </p>
