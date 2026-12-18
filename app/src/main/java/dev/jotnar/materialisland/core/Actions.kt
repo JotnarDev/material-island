@@ -47,6 +47,12 @@ object Actions {
     /** Lanza un PendingIntent desde segundo plano (permitido por tener la ventana visible). */
     fun send(ctx: Context, pi: PendingIntent?) {
         pi ?: return
+        // Antes de Android 14 no hay modo de inicio en segundo plano: la ventana visible basta.
+        // (Llamar a setPendingIntentBackgroundActivityStartMode en Android 12-13 cerraba el servicio.)
+        if (Build.VERSION.SDK_INT < 34) {
+            runCatching { pi.send() }
+            return
+        }
         val opts = ActivityOptions.makeBasic()
         if (Build.VERSION.SDK_INT >= 36) {
             opts.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS)

@@ -137,10 +137,16 @@ class SystemEventMonitor(private val ctx: Context) {
         )
     }
 
+    /** getParcelableExtra(name, Class) solo existe desde Android 13. */
+    @Suppress("DEPRECATION")
+    private fun device(intent: Intent): BluetoothDevice? =
+        if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+        else intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+
     @Suppress("DEPRECATION", "MissingPermission")
     private fun budsInfo(intent: Intent, name: String, on: Boolean): dev.jotnar.materialisland.model.BudsInfo? {
         if (ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) return null
-        val d = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return null
+        val d = device(intent) ?: return null
         val type = Buds.type(d, name) ?: return null
         val level = if (on && type != dev.jotnar.materialisland.model.BudsInfo.Type.COMPUTER) (Buds.battery(d) ?: lastLevel[d.address]) else null
         if (level != null) lastLevel[d.address] = level
@@ -150,7 +156,7 @@ class SystemEventMonitor(private val ctx: Context) {
     @Suppress("DEPRECATION", "MissingPermission")
     private fun deviceName(intent: Intent): String? {
         if (ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) return null
-        val d = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return null
+        val d = device(intent) ?: return null
         return runCatching { d.alias ?: d.name }.getOrNull()
     }
 }

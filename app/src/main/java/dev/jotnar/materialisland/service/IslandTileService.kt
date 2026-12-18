@@ -26,8 +26,13 @@ class IslandTileService : TileService() {
         if (!IslandAccessibilityService.running.value) {
             val intent = android.content.Intent(this, dev.jotnar.materialisland.ui.MainActivity::class.java)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            val pi = android.app.PendingIntent.getActivity(this, 0, intent, android.app.PendingIntent.FLAG_IMMUTABLE)
-            startActivityAndCollapse(pi)
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                val pi = android.app.PendingIntent.getActivity(this, 0, intent, android.app.PendingIntent.FLAG_IMMUTABLE)
+                startActivityAndCollapse(pi)
+            } else {
+                @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")
+                startActivityAndCollapse(intent)
+            }
             return
         }
         SettingsStore.update { it.copy(paused = !it.paused) }
