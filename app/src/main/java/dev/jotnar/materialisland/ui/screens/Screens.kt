@@ -532,7 +532,7 @@ fun AboutScreen(onBack: () -> Unit, onSetup: () -> Unit = {}) {
             dev.jotnar.materialisland.ui.KofiCard()
         }
         dev.jotnar.materialisland.ads.RemoveAdsSection()
-        val act = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+        val act = androidx.activity.compose.LocalActivity.current
         if (dev.jotnar.materialisland.ads.Ads.hasPrivacyOptions() && act != null) {
             if (dev.jotnar.materialisland.ads.Ads.ENABLED) GroupTitle("Privacy") else Spacer(Modifier.height(12.dp))
             Group({

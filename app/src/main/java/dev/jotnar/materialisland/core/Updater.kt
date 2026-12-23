@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.PackageInstaller
 import android.os.Build
 import android.util.Log
@@ -129,7 +130,9 @@ object Updater {
                         }
                     }
                     val hash = md.digest().joinToString("") { "%02x".format(it) }
-                    if (r.sha256 != null && hash != r.sha256) error("The download doesn't match the release checksum")
+                    if (r.sha256 == null) error("This release has no checksum, so it wasn't installed")
+                    if (hash != r.sha256) error("The download doesn't match the release checksum")
+                    verifyApk(ctx.applicationContext, file)
                 } finally { c.disconnect() }
             }
         }
@@ -157,7 +160,26 @@ object Updater {
                 Log.w(TAG, "install", it)
                 _state.value = State.Failed("Couldn't start the installer", r)
             }
+            // El instalador ya tiene su propia copia.
+            file.delete()
         }
+    }
+
+    /** Antes de instalar: que sea esta app, más nueva y firmada por quien firmó la instalada. */
+    private fun verifyApk(ctx: Context, file: File) {
+        val pm = ctx.packageManager
+        val apk = pm.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES)
+            ?: error("The downloaded file isn't a valid update")
+        val me = pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        if (apk.packageName != me.packageName || apk.longVersionCode <= me.longVersionCode) {
+            error("The downloaded file isn't a valid update")
+        }
+        // Algunas versiones de Android no leen la firma de un APK sin instalar: ahí decide el instalador.
+        val theirs = apk.signingInfo ?: return
+        val mine = me.signingInfo?.apkContentsSigners?.toSet() ?: return
+        // El historial cubre la rotación de la clave de depuración a la de publicación.
+        val accepted = (theirs.apkContentsSigners.orEmpty().toList() + theirs.signingCertificateHistory.orEmpty().toList()).toSet()
+        if (accepted.isNotEmpty() && mine.none { it in accepted }) error("The update is signed with a different key")
     }
 
     internal fun onInstallResult(status: Int, message: String?) {

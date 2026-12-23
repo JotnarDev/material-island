@@ -184,10 +184,13 @@ private fun rememberSysState(items: Set<BarItem>): SysState {
             st.dnd = (nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) > NotificationManager.INTERRUPTION_FILTER_ALL
             st.ringer = am?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
             st.btOn = runCatching { bt?.isEnabled == true }.getOrDefault(false)
-            st.btConnected = st.btOn && runCatching {
+            // Sin el permiso de Bluetooth lanza SecurityException y se queda en falso.
+            @Suppress("MissingPermission")
+            val headset = st.btOn && runCatching {
                 bt?.getProfileConnectionState(android.bluetooth.BluetoothProfile.HEADSET) == android.bluetooth.BluetoothAdapter.STATE_CONNECTED ||
                     bt?.getProfileConnectionState(android.bluetooth.BluetoothProfile.A2DP) == android.bluetooth.BluetoothAdapter.STATE_CONNECTED
             }.getOrDefault(false)
+            st.btConnected = headset
             st.airplane = Settings.Global.getInt(ctx.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1
             st.hot = (pm?.currentThermalStatus ?: 0) >= PowerManager.THERMAL_STATUS_MODERATE
             if (BarItem.NET_SPEED in items) {

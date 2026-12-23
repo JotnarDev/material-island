@@ -312,6 +312,7 @@ private fun HomeScreen(go: (Screen) -> Unit) {
         // Ofrecer el mosaico de ajustes rápidos (Android 13+ lo añade con un diálogo del sistema).
         if (allOk && !st.tileAdded && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             GroupTitle("Quick settings tile")
+            val tileLabel = androidx.compose.ui.res.stringResource(dev.jotnar.materialisland.R.string.tile_label)
             Group({
                 PermRow(
                     "Quick settings tile", "Pause or resume the island from the quick settings panel",
@@ -319,7 +320,7 @@ private fun HomeScreen(go: (Screen) -> Unit) {
                 ) {
                     ctx.getSystemService(android.app.StatusBarManager::class.java).requestAddTileService(
                         ComponentName(ctx, dev.jotnar.materialisland.service.IslandTileService::class.java),
-                        ctx.getString(dev.jotnar.materialisland.R.string.tile_label),
+                        tileLabel,
                         android.graphics.drawable.Icon.createWithResource(ctx, dev.jotnar.materialisland.R.drawable.ic_tile),
                         ctx.mainExecutor,
                     ) { r ->

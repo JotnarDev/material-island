@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -89,26 +91,34 @@ object Glance {
     private var loop: Job? = null
     private val kick = Channel<Boolean>(Channel.CONFLATED)
     @Volatile var cardOpen = false
+    @Volatile private var screenOn = true
+    private var observer: android.database.ContentObserver? = null
+    private var resolver: android.content.ContentResolver? = null
 
     private var weatherAt = 0L
     private var sportsAt = 0L
     private var lastKey = ""
-    private val logos = HashMap<String, Bitmap?>()
+    private const val LOGO_MAX_BYTES = 1024 * 1024
+    private const val LOGO_MAX_SIDE = 160
+    private val logos = android.util.LruCache<String, Bitmap>(40)
 
     fun start(ctx: Context) {
         if (loop != null) return
         val app = ctx.applicationContext
         // El calendario se relee en cuanto cambia (evento nuevo, movido o borrado).
-        runCatching {
-            app.contentResolver.registerContentObserver(
-                android.provider.CalendarContract.CONTENT_URI, true,
-                object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
-                    override fun onChange(selfChange: Boolean) { kick.trySend(true) }
-                },
-            )
+        val calendar = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { kick.trySend(true) }
         }
+        runCatching {
+            app.contentResolver.registerContentObserver(android.provider.CalendarContract.CONTENT_URI, true, calendar)
+            observer = calendar
+        }
+        resolver = app.contentResolver
+        screenOn = app.getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
         loop = scope.launch {
             while (true) {
+                // Con la pantalla apagada nadie lo ve: se espera a que vuelva a encenderse.
+                if (!screenOn) { kick.receive(); continue }
                 runCatching { tick(app) }.onFailure { Log.w(TAG, "tick", it) }
                 // Cada minuto, o antes si se abre la tarjeta o cambian los ajustes.
                 withTimeoutOrNull(60_000) { kick.receive() }
@@ -116,7 +126,16 @@ object Glance {
         }
     }
 
-    fun stop() { loop?.cancel(); loop = null }
+    fun stop() {
+        loop?.cancel(); loop = null
+        observer?.let { runCatching { resolver?.unregisterContentObserver(it) } }
+        observer = null; resolver = null
+    }
+
+    fun setScreenOn(on: Boolean) {
+        screenOn = on
+        if (on) kick.trySend(true)
+    }
 
     /** Pide datos frescos (al abrir la tarjeta o cambiar los ajustes). */
     fun refresh(force: Boolean = false) {
@@ -188,17 +207,43 @@ object Glance {
     }.onFailure { Log.w(TAG, "GET ${url.substringBefore('?')}: ${it.message}") }.getOrNull()
 
     private fun logo(url: String?): Bitmap? {
-        if (url.isNullOrBlank()) return null
-        synchronized(logos) { if (logos.containsKey(url)) return logos[url] }
+        if (url == null || !isLogoUrl(url)) return null
+        logos.get(url)?.let { return it }
         val bmp = runCatching {
             val c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 8000; c.readTimeout = 8000; c.setRequestProperty("User-Agent", UA)
-            try {
-                c.inputStream.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 4 }) }
-            } finally { c.disconnect() }
+            try { c.inputStream.use { decodeLogo(it.readAtMost(LOGO_MAX_BYTES)) } } finally { c.disconnect() }
         }.getOrNull()
-        synchronized(logos) { logos[url] = bmp }
+        if (bmp != null) logos.put(url, bmp)
         return bmp
+    }
+
+    /** La dirección viene en el JSON de ESPN: solo se acepta HTTPS de sus dominios. */
+    internal fun isLogoUrl(url: String): Boolean = runCatching {
+        val u = URL(url)
+        u.protocol == "https" && listOf("espn.com", "espncdn.com").any { u.host == it || u.host.endsWith(".$it") }
+    }.getOrDefault(false)
+
+    private fun InputStream.readAtMost(max: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        while (true) {
+            val n = read(buf); if (n < 0) return out.toByteArray()
+            if (out.size() + n > max) error("Logo too big")
+            out.write(buf, 0, n)
+        }
+    }
+
+    /** Primero solo las medidas, para no decodificar una imagen enorme. */
+    private fun decodeLogo(bytes: ByteArray): Bitmap? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+        val side = maxOf(o.outWidth, o.outHeight)
+        if (side <= 0 || side > 4096) return null
+        o.inJustDecodeBounds = false
+        o.inSampleSize = 1
+        while (side / o.inSampleSize > LOGO_MAX_SIDE) o.inSampleSize *= 2
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
     }
 
     // ── Clima ───────────────────────────────────────────────────────────

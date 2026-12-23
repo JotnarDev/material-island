@@ -39,6 +39,8 @@ class SystemEventMonitor(private val ctx: Context) {
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
             addAction(Buds.ACTION_BATTERY)
         }
+        // Exportado a propósito: Bluetooth avisa desde su propio proceso y un receptor no exportado no lo oiría.
+        // Todas las acciones de arriba son del sistema; no añadir aquí ninguna que otra app pueda enviar.
         ctx.registerReceiver(receiver, f, Context.RECEIVER_EXPORTED)
     }
 

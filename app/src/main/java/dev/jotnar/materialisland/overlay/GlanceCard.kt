@@ -177,10 +177,11 @@ private fun ChipContent(v: GlanceView, data: Glance.Data, h: Dp) {
                     })
                 }
                 else -> {
+                    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
                     text = if (g.state == "pre") {
                         java.text.SimpleDateFormat(
-                            DateFormat.getBestDateTimePattern(Locale.getDefault(), if (DateFormat.is24HourFormat(ctx)) "Hm" else "hm"),
-                            Locale.getDefault(),
+                            DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(ctx)) "Hm" else "hm"),
+                            locale,
                         ).format(Date(g.start))
                     } else "${g.away.score ?: 0}–${g.home.score ?: 0}"
                     ({ Icon(sportIcon(g.sport), null, tint = Color.White, modifier = Modifier.size(icon * 0.85f)) })

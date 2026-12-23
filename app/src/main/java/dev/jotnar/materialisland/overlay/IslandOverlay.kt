@@ -145,7 +145,11 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
-            if (i.action == Intent.ACTION_SCREEN_OFF) onScreenOff() else refreshLocked()
+            when (i.action) {
+                Intent.ACTION_SCREEN_OFF -> { dev.jotnar.materialisland.core.Glance.setScreenOn(false); onScreenOff() }
+                Intent.ACTION_SCREEN_ON -> { dev.jotnar.materialisland.core.Glance.setScreenOn(true); refreshLocked() }
+                else -> refreshLocked()
+            }
         }
     }
 

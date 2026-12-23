@@ -1,0 +1,7 @@
+# Las acciones van fijadas por SHA; Dependabot propone las nuevas versiones.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
