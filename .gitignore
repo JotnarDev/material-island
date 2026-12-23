@@ -10,3 +10,6 @@ shots/
 *.jks
 *.keystore
 keystore.properties
+
+# Notas locales para Claude Code
+/CLAUDE.md
