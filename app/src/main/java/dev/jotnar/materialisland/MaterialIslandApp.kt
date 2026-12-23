@@ -7,6 +7,7 @@ import dev.jotnar.materialisland.data.SettingsStore
 class MaterialIslandApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        dev.jotnar.materialisland.core.Diagnostics.install(this)
         SettingsStore.init(this)
         Haptics.init(this)
         dev.jotnar.materialisland.core.ShizukuBridge.init(this)

@@ -12,6 +12,7 @@ Material Island is a dynamic island app for Android made by JotnarDev. This poli
 - **Calendar.** If you turn on the *Calendar* view of At a glance and allow calendar access, the app reads your upcoming events (today and tomorrow) from the calendars already synced on your phone, such as Google Calendar. It only reads them, on your device, to show the next event and, if it has a video call link (Meet, Zoom, Teams), to open it when you tap the button. They are never stored or sent anywhere.
 - **Camera and microphone indicator.** The app is told by Android when the camera or the microphone is in use, to show a dot in the island. It never uses the microphone.
 - **Mirror (optional).** If you add the *Mirror* shortcut and open it, the app asks for the camera permission and shows a live preview of the front camera. Nothing is recorded, saved, analysed or sent: there is only a preview on screen, and the camera is released as soon as the mirror closes. Without the shortcut, the app never opens the camera.
+- **Problem report.** The app keeps a short log of errors on your phone (error type and place, and which app's notification caused it, never its content). It leaves the phone only if you tap **About → Copy report** and paste it somewhere.
 - **Settings** are saved only on your device. *Backup* exports them to a file that you choose.
 
 ## Data sent over the internet

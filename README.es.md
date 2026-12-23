@@ -134,7 +134,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 
 Además: burbujas de mensajes sin leer a la izquierda de la isla (tocar = leer/responder en la isla, mantener = abrir la app), segunda actividad como burbuja al lado (tócala para cambiar; con la tarjeta abierta, desliza de lado para recorrerlas todas, con puntos de página), gestos de música en la isla pequeña (derecha = siguiente, izquierda = principio o anterior, arriba = pausa), gestos configurables,
 gestos sobre la cámara en reposo (linterna, captura, espejo con aro de luz…), se oculta en horizontal / pantalla completa,
-funciona con TalkBack, respeta No molestar y vibra con las primitivas hápticas del Pixel.
+tiene un informe de errores para tus issues (**About → Copiar informe**, sin contenido de mensajes), funciona con TalkBack, respeta No molestar y vibra con las primitivas hápticas del Pixel.
 
 Tres estilos de apertura: *Estirar* (el agujero de la cámara se estira en una píldora), *Gota líquida* y *Barra líquida*
 (una barra negra de borde a borde con hora, batería, señal y lo que elijas —velocidad de red, temperatura, RAM…— que se recoge

@@ -1,5 +1,6 @@
 package dev.jotnar.materialisland.service
 
+import dev.jotnar.materialisland.core.Diagnostics
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.service.notification.NotificationListenerService
@@ -19,6 +20,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        Diagnostics.record("notification listener connected")
         connected.value = true
         instance = this
         media = MediaMonitor(this, ComponentName(this, IslandNotificationListener::class.java)).also { it.start() }
@@ -57,6 +59,7 @@ class IslandNotificationListener : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
+        Diagnostics.record("notification listener disconnected")
         connected.value = false
         instance = null
         media?.stop()
@@ -77,7 +80,15 @@ class IslandNotificationListener : NotificationListenerService() {
         refreshStatusIcons()
     }
 
+    /** Una notificación rara de una app no debe tumbar el servicio; queda anotada para el informe. */
     private fun handle(sbn: StatusBarNotification, initial: Boolean) {
+        runCatching { read(sbn, initial) }.onFailure {
+            android.util.Log.w("IslandListener", "notification", it)
+            Diagnostics.error("notification from ${sbn.packageName}", it)
+        }
+    }
+
+    private fun read(sbn: StatusBarNotification, initial: Boolean) {
         val s = SettingsStore.current
         NotificationParser.unreadMessage(this, sbn, s)?.let { IslandStore.setUnread(it) }
             ?: IslandStore.removeUnread("n:" + sbn.key)

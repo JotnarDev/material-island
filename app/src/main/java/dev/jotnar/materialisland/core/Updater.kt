@@ -95,7 +95,7 @@ object Updater {
         }
         _state.value = r.fold(
             { if (isNewer(it.version, currentVersion(ctx))) State.Available(it) else if (quiet) State.Idle else State.UpToDate },
-            { Log.w(TAG, "check", it); if (quiet) State.Idle else State.Failed("Couldn't check for updates. Are you online?") },
+            { Log.w(TAG, "check", it); Diagnostics.error("update check", it); if (quiet) State.Idle else State.Failed("Couldn't check for updates. Are you online?") },
         )
     }
 
@@ -137,7 +137,7 @@ object Updater {
             }
         }
         ok.onFailure {
-            Log.w(TAG, "download", it); file.delete()
+            Log.w(TAG, "download", it); Diagnostics.error("update download", it); file.delete()
             _state.value = State.Failed(it.message ?: "Download failed", r); return
         }
         _state.value = State.Installing(r)
@@ -157,7 +157,7 @@ object Updater {
                     s.commit(PendingIntent.getBroadcast(app, id, intent, flags).intentSender)
                 }
             }.onFailure {
-                Log.w(TAG, "install", it)
+                Log.w(TAG, "install", it); Diagnostics.error("update install", it)
                 _state.value = State.Failed("Couldn't start the installer", r)
             }
             // El instalador ya tiene su propia copia.

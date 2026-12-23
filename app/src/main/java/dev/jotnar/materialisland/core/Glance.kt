@@ -119,7 +119,7 @@ object Glance {
             while (true) {
                 // Con la pantalla apagada nadie lo ve: se espera a que vuelva a encenderse.
                 if (!screenOn) { kick.receive(); continue }
-                runCatching { tick(app) }.onFailure { Log.w(TAG, "tick", it) }
+                runCatching { tick(app) }.onFailure { Log.w(TAG, "tick", it); Diagnostics.error("at a glance", it) }
                 // Cada minuto, o antes si se abre la tarjeta o cambian los ajustes.
                 withTimeoutOrNull(60_000) { kick.receive() }
             }

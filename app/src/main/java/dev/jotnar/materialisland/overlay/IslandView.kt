@@ -1,5 +1,6 @@
 package dev.jotnar.materialisland.overlay
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -328,6 +329,17 @@ internal object Sp {
     val bannerV = (banner - avatar) / 2   // 15: centra el avatar en el banner
 }
 
+// La píldora mide lo que la cámara y los botones tienen alto fijo: la letra crece con la del sistema, hasta donde cabe.
+private const val PILL_MAX_FONT_SCALE = 1.3f
+private const val CARD_MAX_FONT_SCALE = 1.6f
+
+/** Por debajo del tope se respeta la escala del sistema tal cual (en Android 14+ no es lineal). */
+@Composable
+private fun CappedFontScale(max: Float, base: Density, content: @Composable () -> Unit) {
+    val density = if (base.fontScale > max) Density(base.density, max) else base
+    androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides density, content = content)
+}
+
 // ── Composable principal ──────────────────────────────────────────────
 
 /**
@@ -354,6 +366,7 @@ fun IslandView(
 @Composable
 private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb: IslandCallbacks, modifier: Modifier) {
     val density = LocalDensity.current
+    val systemDensity = density
     val primary = if (ui.glance) null else ui.state.primary
     val targetMode = resolveMode(ui)
     val bar = s.openStyle == OpenStyle.BAR
@@ -630,15 +643,16 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                         val item = frame.item
                         val p = palette(s, item, frame.mode)
                         // En píldora habla el contenedor: los textos de dentro se callan para no repetirse.
+                        val card = frame.mode == Mode.PEEK || frame.mode == Mode.EXPANDED
                         val quiet = if (frame.mode == Mode.COMPACT || frame.mode == Mode.WIDE) Modifier.clearAndSetSemantics {} else Modifier
-                        Box(quiet) { when (frame.mode) {
+                        CappedFontScale(if (card) CARD_MAX_FONT_SCALE else PILL_MAX_FONT_SCALE, systemDensity) { Box(quiet) { when (frame.mode) {
                             Mode.HIDDEN, Mode.REST -> Box(Modifier.size(dims.restD))
                             Mode.COMPACT -> if (item != null) Compact(item, p, dims, s)
                             Mode.WIDE -> if (item != null) Wide(item, p, dims, ui.copiedId == item.id)
                             Mode.PEEK, Mode.EXPANDED -> if (frame.glance) GlanceCard(s, p, dims, ui, cb)
                                 else if (item != null) Card(item, p, dims, s, ui, cb, sizeSpec)
                                 else if (ui.shortcuts) ShortcutsCard(s, p, dims, ui.shortcutTick, cb)
-                        } }
+                        } } }
                     }
                 }
             },
@@ -670,7 +684,7 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                     enter = scaleIn(spring(0.55f, 450f), transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)) + fadeIn(),
                     exit = scaleOut(tween(150)) + fadeOut(tween(150)),
                 ) {
-                    UnreadBubbles(
+                    CappedFontScale(PILL_MAX_FONT_SCALE, systemDensity) { UnreadBubbles(
                         ui.unread, s.maxBubbles.coerceAtLeast(1), pillH - 12.dp, cb,
                         Modifier
                             .graphicsLayer {
@@ -681,7 +695,7 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
                             }
                             .onGloballyPositioned { bubblesRect = it.boundsInWindow() },
-                    )
+                    ) }
                 }
             },
             {
@@ -690,7 +704,7 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                     enter = scaleIn(spring(0.55f, 450f), transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)) + fadeIn(),
                     exit = scaleOut(tween(150)) + fadeOut(tween(150)),
                 ) {
-                    GlanceChip(
+                    CappedFontScale(PILL_MAX_FONT_SCALE, systemDensity) { GlanceChip(
                         ui, pillH - 12.dp, cb,
                         Modifier
                             .graphicsLayer {
@@ -700,7 +714,7 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                             }
                             .onGloballyPositioned { glanceRect = it.boundsInWindow() },
-                    )
+                    ) }
                 }
                 if (!showGlance) LaunchedEffect(Unit) { glanceRect = null }
             },

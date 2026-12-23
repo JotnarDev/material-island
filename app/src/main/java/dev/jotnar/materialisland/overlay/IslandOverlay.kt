@@ -178,6 +178,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     // ── Ciclo de vida ───────────────────────────────────────────────────
 
     fun start() {
+        dev.jotnar.materialisland.core.Diagnostics.record("island started")
         owner.start()
         addWindow()
         service.registerReceiver(
@@ -339,7 +340,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
                 }
             }
             add.invoke(v.viewTreeObserver, proxy)
-        }.onFailure { Log.w(TAG, "Partial touch region unavailable", it) }
+        }.onFailure { Log.w(TAG, "Partial touch region unavailable", it); dev.jotnar.materialisland.core.Diagnostics.error("touch region", it) }
     }
 
     // ── Expandir / contraer ─────────────────────────────────────────────

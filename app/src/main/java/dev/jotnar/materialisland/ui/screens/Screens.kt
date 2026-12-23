@@ -1,5 +1,6 @@
 package dev.jotnar.materialisland.ui.screens
 
+import androidx.compose.material.icons.rounded.BugReport
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -515,6 +516,27 @@ fun AboutScreen(onBack: () -> Unit, onSetup: () -> Unit = {}) {
         }
         Spacer(Modifier.height(12.dp))
         Group({ dev.jotnar.materialisland.ui.NavRow("Setup guide", "Go through the permissions step by step", Icons.Rounded.Checklist, onClick = onSetup) })
+        GroupTitle("Problems")
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        var copied by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        Group({
+            dev.jotnar.materialisland.ui.NavRow(
+                "Copy report",
+                if (copied) "Copied. Paste it in your issue" else "Phone model, Android version and recent errors. No message content",
+                Icons.Rounded.BugReport,
+            ) {
+                val report = dev.jotnar.materialisland.core.Diagnostics.report(
+                    ctx,
+                    mapOf(
+                        "Notification access" to dev.jotnar.materialisland.service.IslandNotificationListener.connected.value,
+                        "Shizuku restricted settings" to dev.jotnar.materialisland.core.ShizukuBridge.restrictedAllowed(ctx),
+                    ),
+                )
+                ctx.getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("Material Island", report))
+                copied = true
+            }
+        })
         if (dev.jotnar.materialisland.BuildConfig.SELF_UPDATE) {
             GroupTitle("Updates")
             dev.jotnar.materialisland.ui.UpdateCard(always = true)
