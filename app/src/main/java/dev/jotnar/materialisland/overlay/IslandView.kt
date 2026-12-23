@@ -68,6 +68,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.jotnar.materialisland.model.ChargeInfo
@@ -167,6 +173,8 @@ data class IslandUi(
     /** Hacia dónde se cambió la última vez (1 = siguiente, -1 = anterior), para la animación. */
     val glanceDir: Int = 1,
     val glanceCount: Int = 0,
+    /** TalkBack u otro lector explorando al tacto. */
+    val screenReader: Boolean = false,
     /** Actividades en curso y cuál se ve, para los puntos de página de la tarjeta abierta. */
     val pageCount: Int = 0,
     val pageIndex: Int = -1,
@@ -174,6 +182,10 @@ data class IslandUi(
 
 interface IslandCallbacks {
     fun onTap(item: IslandItem?, mode: Mode) {}
+    /** Acciones de TalkBack: lo mismo que los gestos, sin depender de cómo estén configurados. */
+    fun onOpen(item: IslandItem) {}
+    fun onClose() {}
+    fun onNextActivity() {}
     fun onLongPress(item: IslandItem?, mode: Mode) {}
     fun onDoubleTap(item: IslandItem?, mode: Mode) {}
     fun onShortcut(action: IdleAction) {}
@@ -211,6 +223,28 @@ fun resolveMode(ui: IslandUi): Mode {
         !p.kind.persistent -> Mode.WIDE
         ui.expanded -> Mode.EXPANDED
         else -> Mode.COMPACT
+    }
+}
+
+/** Nombre y acciones de la isla según cómo esté abierta. */
+private fun islandSemantics(ui: IslandUi, mode: Mode, item: IslandItem?, cb: IslandCallbacks, idleTouchable: Boolean): Modifier {
+    if (mode == Mode.HIDDEN || mode == Mode.REST && (!idleTouchable || ui.screenReader)) return Modifier
+    val open = item?.let { i -> { cb.onOpen(i) } }
+    val next = if (ui.pageCount >= 2) ({ cb.onNextActivity() }) else null
+    return when (mode) {
+        // Abierta, cada botón se recorre por separado; el contenedor solo ofrece las acciones generales.
+        Mode.PEEK, Mode.EXPANDED -> Modifier.semantics {
+            if (ui.glance) contentDescription = dev.jotnar.materialisland.i18n.Tr.tr("At a glance")
+            else if (item != null) contentDescription = item.appLabel ?: describe(item)
+            customActions = a11yActions("Close" to { cb.onClose() }, "Open app" to open, "Next activity" to next)
+        }
+        else -> Modifier.a11yPill(
+            describe(item),
+            announce = item != null && !item.kind.persistent,
+            actions = a11yActions("Open app" to open, "Dismiss" to item?.takeIf { !it.kind.persistent }?.let { { cb.onClose() } }, "Next activity" to next),
+            onLongClick = { cb.onLongPress(item, mode) },
+            onClick = { cb.onTap(item, mode) },
+        )
     }
 }
 
@@ -477,12 +511,12 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
         s.idleDoubleTap != IdleAction.NONE || s.calibration
     // El doble toque retrasa el toque simple, así que solo se escucha en reposo y si está configurado.
     val doubleTapOn = mode == Mode.REST && s.idleDoubleTap != IdleAction.NONE
-    LaunchedEffect(mainRect, satRect, bubblesRect, glanceRect, mode, showSat, bubblesTouchable, glanceTouchable, idleTouchable) {
+    LaunchedEffect(mainRect, satRect, bubblesRect, glanceRect, mode, showSat, bubblesTouchable, glanceTouchable, idleTouchable, ui.screenReader) {
         val m = with(density) { 6.dp.toPx() }
         val rects = buildList {
             val touchMain = when (mode) {
                 Mode.HIDDEN -> false
-                Mode.REST -> idleTouchable
+                Mode.REST -> idleTouchable && !ui.screenReader
                 else -> true
             }
             if (touchMain && mainRect != Rect.Zero) add(mainRect.inflate(m).toAndroid())
@@ -538,6 +572,9 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                             .clip(RoundedCornerShape(corner))
                             .background(bg)
                             .then(if (outline) Modifier.border(1.dp, outlineColor, RoundedCornerShape(corner)) else Modifier)
+                            .then(
+                                islandSemantics(ui, mode, primary, cb, idleTouchable),
+                            )
                             .pointerInput(doubleTapOn) {
                                 detectTapGestures(
                                     onPress = {
@@ -592,14 +629,16 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                 ) { frame ->
                         val item = frame.item
                         val p = palette(s, item, frame.mode)
-                        when (frame.mode) {
+                        // En píldora habla el contenedor: los textos de dentro se callan para no repetirse.
+                        val quiet = if (frame.mode == Mode.COMPACT || frame.mode == Mode.WIDE) Modifier.clearAndSetSemantics {} else Modifier
+                        Box(quiet) { when (frame.mode) {
                             Mode.HIDDEN, Mode.REST -> Box(Modifier.size(dims.restD))
                             Mode.COMPACT -> if (item != null) Compact(item, p, dims, s)
                             Mode.WIDE -> if (item != null) Wide(item, p, dims, ui.copiedId == item.id)
                             Mode.PEEK, Mode.EXPANDED -> if (frame.glance) GlanceCard(s, p, dims, ui, cb)
                                 else if (item != null) Card(item, p, dims, s, ui, cb, sizeSpec)
                                 else if (ui.shortcuts) ShortcutsCard(s, p, dims, ui.shortcutTick, cb)
-                        }
+                        } }
                     }
                 }
             },
@@ -616,6 +655,7 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                             .onGloballyPositioned { satRect = it.boundsInWindow() }
                             .clip(CircleShape)
                             .background(pal.bg)
+                            .a11yButton(sec?.let { describe(it) }) { cb.onSecondaryTap() }
                             .pointerInput(Unit) { detectTapGestures { cb.onSecondaryTap() } },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -804,6 +844,10 @@ private fun UnreadBubbles(items: List<IslandItem>, max: Int, size: Dp, cb: Islan
                         .padding(start = step * i)
                         .size(size)
                         .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+                        .a11yButton(
+                            item?.let { describe(it) } ?: "+$extra unread",
+                            onLongClick = item?.let { i -> { cb.onBubbleLongPress(i) } },
+                        ) { if (item != null) cb.onBubbleTap(item) else cb.onBubbleOverflow() }
                         .pointerInput(item?.id) {
                             detectTapGestures(
                                 onTap = { if (item != null) cb.onBubbleTap(item) else cb.onBubbleOverflow() },
@@ -1241,6 +1285,7 @@ private fun ShortcutsCard(s: IslandSettings, p: IslandPalette, d: Dims, tick: In
                     val fg = if (active) Color.Black.copy(alpha = 0.85f) else p.content
                     Column(
                         Modifier.weight(1f).height(76.dp).clip(RoundedCornerShape(22.dp)).background(bg)
+                            .a11yButton { cb.onShortcut(a) }
                             .pointerInput(a) { detectTapGestures { cb.onShortcut(a) } },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
@@ -1400,11 +1445,12 @@ private fun PlayPauseButton(playing: Boolean, container: Color, content: Color, 
             .width(width).height(height)
             .clip(RoundedCornerShape(radius))
             .background(container)
+            .a11yButton("Play/pause") { click() }
             .pointerInput(Unit) { detectTapGestures { click() } },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Play/pause",
+            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null,
             tint = content, modifier = Modifier.size(height * 0.55f),
         )
     }
@@ -1426,9 +1472,10 @@ private fun MediaControls(
             Box(
                 Modifier.size(Sp.avatar).clip(CircleShape)
                     .then(if (sideContainer != null) Modifier.background(sideContainer) else Modifier)
+                    .a11yButton(desc) { cb.onMedia(current, cmd) }
                     .pointerInput(Unit) { detectTapGestures { cb.onMedia(current, cmd) } },
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, desc, tint = iconTint, modifier = Modifier.size(26.dp)) }
+            ) { Icon(icon, null, tint = iconTint, modifier = Modifier.size(26.dp)) }
         }
         Side(Icons.Rounded.SkipPrevious, "Previous", MediaCmd.PREV)
         PlayPauseButton(playing, playContainer, playContent, 52.dp) { cb.onMedia(item, MediaCmd.PLAY_PAUSE) }
@@ -1656,7 +1703,7 @@ private fun CallButton(a: IslandAction, incoming: Boolean, onClick: () -> Unit) 
         ),
     ) {
         Icon(
-            if (positive) Icons.Rounded.Call else Icons.Rounded.CallEnd, a.title,
+            if (positive) Icons.Rounded.Call else Icons.Rounded.CallEnd, dev.jotnar.materialisland.i18n.Tr.tr(a.title),
             modifier = Modifier.size(22.dp).rotate(wiggle),
         )
     }
@@ -1734,7 +1781,10 @@ private fun NotificationBody(item: IslandItem, p: IslandPalette, ui: IslandUi, c
     ) {
         Avatar(item, p, Sp.avatar)
         Spacer(Modifier.width(Sp.iconText))
-        Column(Modifier.weight(1f).heightIn(min = Sp.avatar), verticalArrangement = Arrangement.Center) {
+        Column(
+            Modifier.weight(1f).heightIn(min = Sp.avatar).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            verticalArrangement = Arrangement.Center,
+        ) {
             Caption(listOfNotNull(item.appLabel, "now").joinToString(" · "), p.variant)
             Spacer(Modifier.height(Sp.lines))
             Text(
@@ -1811,11 +1861,11 @@ private fun ReplyField(p: IslandPalette, onSend: (String) -> Unit, onCancel: () 
                 }
             },
         )
-        IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, "Cancel", tint = p.variant) }
+        IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, dev.jotnar.materialisland.i18n.Tr.tr("Cancel"), tint = p.variant) }
         FilledIconButton(
             onClick = { if (text.isNotBlank()) onSend(text) },
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = p.accent, contentColor = Color.Black),
-        ) { Icon(Icons.AutoMirrored.Rounded.Send, "Send") }
+        ) { Icon(Icons.AutoMirrored.Rounded.Send, dev.jotnar.materialisland.i18n.Tr.tr("Send")) }
     }
 }
 

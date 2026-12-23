@@ -18,6 +18,11 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawOutline
 import kotlinx.coroutines.launch
@@ -193,6 +198,12 @@ fun WavyProgress(
     val shown = if (dragging) dragFrac else progress.coerceIn(0f, 1f)
 
     val gestures = if (onSeek != null) Modifier
+        // Con TalkBack: deslizador que se ajusta con las teclas de volumen o deslizando arriba y abajo.
+        .semantics {
+            contentDescription = dev.jotnar.materialisland.i18n.Tr.tr("Playback position")
+            progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
+            setProgress { f -> seek?.invoke(f.coerceIn(0f, 1f)); true }
+        }
         .pointerInput(Unit) {
             detectTapGestures { o -> seek?.invoke((o.x / size.width).coerceIn(0f, 1f)) }
         }

@@ -20,6 +20,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -90,6 +91,9 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     private val landscape = MutableStateFlow(isLandscape())
     private val locked = MutableStateFlow(false)
     private val fullscreen = MutableStateFlow(false)
+    private val accessibility = service.getSystemService(AccessibilityManager::class.java)
+    private val screenReader = MutableStateFlow(accessibility.isTouchExplorationEnabled)
+    private val screenReaderListener = AccessibilityManager.TouchExplorationStateChangeListener { screenReader.value = it }
     /** Bloqueado con PIN, patrón o huella. Un bloqueo de solo deslizar no protege nada. */
     private val secureLocked = MutableStateFlow(isSecureLocked())
 
@@ -130,6 +134,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     }.combine(shownUnread) { u, unread -> u.copy(unread = unread) }
         .combine(fullMedia) { u, full -> u.copy(full = full && u.expanded && u.state.primary?.kind == Kind.MEDIA) }
         .combine(shortcutTick) { u, t -> u.copy(shortcutTick = t) }
+        .combine(screenReader) { u, r -> u.copy(screenReader = r) }
         .combine(shownGlance) { u, g -> u.copy(glanceData = g) }
         .combine(combine(SettingsStore.flow, glanceSel, ::Pair)) { u, (st, sel) ->
             val views = dev.jotnar.materialisland.data.GlanceView.entries.filter { it in st.glanceViews }
@@ -182,6 +187,9 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
             },
         )
         refreshLocked()
+        accessibility.addTouchExplorationStateChangeListener(screenReaderListener)
+        // Los avisos duran lo que el usuario haya pedido en Accesibilidad; con lector de pantalla, al menos 10 s.
+        IslandStore.timeoutFor = { ms -> readingTime(ms, if (screenReader.value) 10_000L else 0L) }
         dev.jotnar.materialisland.core.Glance.start(service)
 
         // Llamada entrante → se abre sola.
@@ -200,6 +208,8 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
 
     fun stop() {
         dev.jotnar.materialisland.core.Glance.stop()
+        accessibility.removeTouchExplorationStateChangeListener(screenReaderListener)
+        IslandStore.timeoutFor = { it }
         runCatching { service.unregisterReceiver(screenReceiver) }
         view?.let { runCatching { wm.removeViewImmediate(it) } }
         view = null
@@ -354,8 +364,17 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         collapseJob?.cancel()
     }
 
+    private fun readingTime(ms: Long, atLeast: Long): Long = maxOf(
+        atLeast,
+        accessibility.getRecommendedTimeoutMillis(
+            ms.toInt(), AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
+        ).toLong(),
+    )
+
     private fun scheduleCollapse() {
         collapseJob?.cancel()
+        // Con lector de pantalla no se cierra sola: se cierra con la acción «Close» o tocando fuera.
+        if (screenReader.value) return
         val secs = SettingsStore.current.autoCollapseSeconds
         val item = ui.value.state.primary
         // Las llamadas entrantes no se cierran solas.
@@ -363,7 +382,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         // At a glance se lee con calma: al menos 15 s desde el último gesto.
         val wait = if (expandedId.value == GLANCE_ID) maxOf(secs, 15) else secs
         collapseJob = scope.launch {
-            delay(wait * 1000L)
+            delay(readingTime(wait * 1000L, 0L))
             if (replyingId.value == null) collapse()
         }
     }
@@ -411,6 +430,20 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
             }
             else -> perform(s.tap, item, mode)
         }
+    }
+
+    override fun onOpen(item: IslandItem) = openApp(item)
+
+    override fun onClose() {
+        val transient = IslandStore.state.value.transient
+        collapse()
+        if (transient != null) IslandStore.dismissTransient(transient.id)
+    }
+
+    override fun onNextActivity() {
+        val open = expandedId.value != null
+        val next = IslandStore.step(1) ?: return
+        if (open) { fullMedia.value = false; endReply(); expandedId.value = next.id }
     }
 
     override fun onLongPress(item: IslandItem?, mode: Mode) {

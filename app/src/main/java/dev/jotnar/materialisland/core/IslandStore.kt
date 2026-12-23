@@ -55,6 +55,8 @@ object IslandStore {
 
     private var transientJob: Job? = null
     private var holdTransient = false
+    /** Ajusta la duración de los avisos a las preferencias de accesibilidad (la pone el overlay). */
+    var timeoutFor: (Long) -> Long = { it }
 
     val state: StateFlow<IslandState> = combine(
         liveItems, queue, preferredId, foregroundPkg, SettingsStore.flow,
@@ -146,7 +148,7 @@ object IslandStore {
         val current = queue.value.firstOrNull() ?: return
         if (holdTransient) return
         transientJob = scope.launch {
-            delay(current.durationMs)
+            delay(timeoutFor(current.durationMs))
             if (queue.value.firstOrNull()?.id == current.id && !holdTransient) {
                 queue.value = queue.value.drop(1)
                 scheduleTransient()

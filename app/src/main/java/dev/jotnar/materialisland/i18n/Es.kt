@@ -350,6 +350,10 @@ internal object Es {
         "On Xiaomi, try turning the switch on once first so the option appears." to "En Xiaomi, intenta activar el interruptor una vez para que aparezca la opción.",
         "On call" to "En llamada",
         "On the lock screen" to "En la pantalla de bloqueo",
+        "Next activity" to "Siguiente actividad",
+        "Next view" to "Siguiente vista",
+        "Playback position" to "Posición de reproducción",
+        "At a glance" to "At a glance",
         "This release has no checksum, so it wasn't installed" to "Esta versión no trae suma de verificación, así que no se instaló",
         "The downloaded file isn't a valid update" to "El archivo descargado no es una actualización válida",
         "The update is signed with a different key" to "La actualización está firmada con otra clave",
@@ -547,6 +551,7 @@ internal object Es {
 
     /** Frases con datos variables: `{}` es un hueco (se traduce también). */
     val templates: List<Pair<String, String>> = listOf(
+        "+{} unread" to "+{} sin leer",
         "{} in use" to "{} en uso",
         "Remove ads · {}" to "Quitar anuncios · {}",
         "One-time purchase · {}" to "Compra única · {}",

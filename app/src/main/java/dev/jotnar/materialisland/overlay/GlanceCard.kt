@@ -35,6 +35,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -106,6 +112,12 @@ internal fun GlanceChip(ui: IslandUi, h: Dp, cb: IslandCallbacks, modifier: Modi
     // toques (antes el margen recibía el toque pero ningún gesto lo atendía y el deslizamiento se perdía).
     Box(
         modifier
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = dev.jotnar.materialisland.i18n.Tr.tr("At a glance")
+                onClick { cb.onGlanceTap(); true }
+                customActions = a11yActions("Next view" to { cb.onGlanceSwipe(1) })
+            }
             .pointerInput(Unit) { detectTapGestures { cb.onGlanceTap() } }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(

@@ -353,6 +353,10 @@ internal object PtBr {
         "On Xiaomi, try turning the switch on once first so the option appears." to "No Xiaomi, tente ligar a chave uma vez antes para a opção aparecer.",
         "On call" to "Em chamada",
         "On the lock screen" to "Na tela de bloqueio",
+        "Next activity" to "Próxima atividade",
+        "Next view" to "Próxima visualização",
+        "Playback position" to "Posição da reprodução",
+        "At a glance" to "At a glance",
         "This release has no checksum, so it wasn't installed" to "Esta versão não tem soma de verificação, então não foi instalada",
         "The downloaded file isn't a valid update" to "O arquivo baixado não é uma atualização válida",
         "The update is signed with a different key" to "A atualização está assinada com outra chave",
@@ -550,6 +554,7 @@ internal object PtBr {
 
     /** Frases com dados variáveis: `{}` é uma lacuna (também é traduzida). */
     val templates: List<Pair<String, String>> = listOf(
+        "+{} unread" to "+{} não lidas",
         "{} in use" to "{} em uso",
         "Remove ads · {}" to "Remover anúncios · {}",
         "One-time purchase · {}" to "Compra única · {}",
