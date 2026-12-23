@@ -327,7 +327,7 @@ object SettingsStore {
     /** Vistas que ya no existen (Finance se quitó en 1.3.0): se descartan para no perder el resto de ajustes. */
     private val REMOVED_VIEWS = setOf("FINANCE")
 
-    private fun decode(text: String): IslandSettings? = runCatching {
+    internal fun decode(text: String): IslandSettings? = runCatching {
         val obj = json.parseToJsonElement(text).jsonObject
         val views = obj["glanceViews"]?.jsonArray
         val clean = if (views == null) obj else JsonObject(
