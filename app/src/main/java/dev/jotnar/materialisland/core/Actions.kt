@@ -14,6 +14,8 @@ import android.os.VibratorManager
 import dev.jotnar.materialisland.data.IdleAction
 import dev.jotnar.materialisland.data.SettingsStore
 import dev.jotnar.materialisland.model.IslandAction
+import dev.jotnar.materialisland.model.IslandItem
+import dev.jotnar.materialisland.model.Kind
 import dev.jotnar.materialisland.ui.MainActivity
 
 /** Vibraciones cortas con las primitivas del Pixel (se sienten mucho más finas que un vibrate()). */
@@ -41,6 +43,61 @@ object Haptics {
     fun expand() = play(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, 0.5f)
     fun collapse() = play(VibrationEffect.Composition.PRIMITIVE_QUICK_FALL, 0.5f)
     fun arrive() = play(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, 1f)
+
+    /** Cómo suena en la mano lo que acaba de llegar, para reconocerlo sin mirar. */
+    fun announce(cue: Cue) = when (cue) {
+        Cue.ARRIVE -> arrive()
+        // Dos golpes fuertes.
+        Cue.CALL -> pattern(VibrationEffect.EFFECT_HEAVY_CLICK, Beat(CLICK, 1f), Beat(CLICK, 1f, 110))
+        // Dos toques ligeros y seguidos.
+        Cue.MESSAGE -> pattern(VibrationEffect.EFFECT_DOUBLE_CLICK, Beat(TICK, 0.8f), Beat(TICK, 0.8f, 70))
+        // Tres que van a más.
+        Cue.TIMER -> pattern(VibrationEffect.EFFECT_CLICK, Beat(TICK, 0.5f), Beat(TICK, 0.9f, 80), Beat(CLICK, 0.9f, 80))
+    }
+
+    private const val TICK = VibrationEffect.Composition.PRIMITIVE_TICK
+    private const val CLICK = VibrationEffect.Composition.PRIMITIVE_CLICK
+
+    private class Beat(val primitive: Int, val scale: Float, val delayMs: Int = 0)
+
+    private fun pattern(fallback: Int, vararg beats: Beat) {
+        if (!SettingsStore.current.haptics) return
+        val v = vibrator ?: return
+        runCatching {
+            if (v.areAllPrimitivesSupported(*beats.map { it.primitive }.toIntArray())) {
+                val c = VibrationEffect.startComposition()
+                beats.forEach { c.addPrimitive(it.primitive, it.scale, it.delayMs) }
+                v.vibrate(c.compose())
+            } else {
+                v.vibrate(VibrationEffect.createPredefined(fallback))
+            }
+        }
+    }
+}
+
+/** Qué vibración toca al llegar algo (ver [Haptics.announce]). */
+enum class Cue { ARRIVE, CALL, MESSAGE, TIMER }
+
+/**
+ * Elige la vibración cuando cambia la actividad principal. La propia de cada tipo suena solo al llegar:
+ * si vuelve a primer plano porque se fue lo que la tapaba, es la de siempre.
+ */
+class ArrivalCues {
+    private var known = emptySet<String>()
+
+    /** [present] son las actividades que siguen ahí; devuelve null si no hay nada que anunciar. */
+    fun next(primary: IslandItem?, present: Set<String>): Cue? {
+        val fresh = primary != null && primary.id !in known
+        known = (known intersect present) + listOfNotNull(primary?.id)
+        return when {
+            primary == null -> null
+            !fresh -> Cue.ARRIVE
+            primary.kind == Kind.CALL && primary.incoming -> Cue.CALL
+            primary.kind == Kind.NOTIFICATION || primary.kind == Kind.OTP -> Cue.MESSAGE
+            primary.kind == Kind.TIMER -> Cue.TIMER
+            else -> Cue.ARRIVE
+        }
+    }
 }
 
 object Actions {

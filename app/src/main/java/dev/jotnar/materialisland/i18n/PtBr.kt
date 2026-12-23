@@ -481,7 +481,7 @@ internal object PtBr {
         "Starting now" to "Começando agora",
         "Stop" to "Parar",
         "Store" to "Loja",
-        "Subtle taps when expanding, collapsing and when something arrives" to "Vibrações suaves ao abrir, fechar e quando algo chega",
+        "Subtle taps when expanding and collapsing. Calls, messages and timers each arrive with their own" to "Toques suaves ao abrir e fechar. Chamadas, mensagens e timers chegam cada um com o seu",
         "Support" to "Apoiar",
         "Support Material Island" to "Apoie o Material Island",
         "Support on Ko-fi" to "Apoiar no Ko-fi",

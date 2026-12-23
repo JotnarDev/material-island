@@ -478,7 +478,7 @@ internal object Es {
         "Starting now" to "Empieza ahora",
         "Stop" to "Detener",
         "Store" to "Tienda",
-        "Subtle taps when expanding, collapsing and when something arrives" to "Vibraciones suaves al abrir, cerrar y cuando llega algo",
+        "Subtle taps when expanding and collapsing. Calls, messages and timers each arrive with their own" to "Toques suaves al abrir y cerrar. Las llamadas, los mensajes y los temporizadores llegan cada uno con el suyo",
         "Support" to "Apoyar",
         "Support Material Island" to "Apoya Material Island",
         "Support on Ko-fi" to "Apoyar en Ko-fi",

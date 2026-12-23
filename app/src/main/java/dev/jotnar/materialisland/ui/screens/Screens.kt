@@ -449,7 +449,7 @@ fun BehaviorScreen(onBack: () -> Unit) {
         )
         GroupTitle("Feel")
         Group(
-            { SwitchRow("Vibrate", s.haptics, "Subtle taps when expanding, collapsing and when something arrives", Icons.Rounded.Vibration) { v -> set { it.copy(haptics = v) } } },
+            { SwitchRow("Vibrate", s.haptics, "Subtle taps when expanding and collapsing. Calls, messages and timers each arrive with their own", Icons.Rounded.Vibration) { v -> set { it.copy(haptics = v) } } },
         )
     }
 }

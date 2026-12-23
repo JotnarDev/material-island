@@ -40,6 +40,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dev.jotnar.materialisland.core.Actions
+import dev.jotnar.materialisland.core.ArrivalCues
 import dev.jotnar.materialisland.core.Demo
 import dev.jotnar.materialisland.core.Haptics
 import dev.jotnar.materialisland.core.IslandStore
@@ -204,8 +205,11 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         scope.launch { IslandStore.autoExpandRequests.collect { expand(it) } }
         // Vibración al llegar algo nuevo y limpieza si lo expandido desaparece.
         scope.launch {
-            ui.map { it.state.primary?.id to it.state.primary?.kind }.distinctUntilChanged().collect { (id, _) ->
-                if (id != null) Haptics.arrive()
+            val cues = ArrivalCues()
+            ui.map { it.state }.distinctUntilChanged { a, b -> a.primary?.id == b.primary?.id && a.primary?.kind == b.primary?.kind }.collect { state ->
+                val id = state.primary?.id
+                val present = (state.live + listOfNotNull(state.transient)).map { it.id }.toSet()
+                cues.next(state.primary, present)?.let { Haptics.announce(it) }
                 if (expandedId.value != null && expandedId.value != id) collapse(silent = true)
                 if (replyingId.value != null && replyingId.value != id) endReply()
             }

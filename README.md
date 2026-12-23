@@ -157,7 +157,7 @@ And also:
 - **Per-app rules.** In **Apps**, each app can show always, only when unlocked, only with headphones, with its content hidden while locked, or never.
 - **Copy report** (in About) puts your phone model, Android version and recent errors on the clipboard for a bug report, without message content.
 - **Works with TalkBack.** Every control has a name, arriving alerts are announced, swipe gestures are also TalkBack actions and an open card doesn't close by itself.
-- Respects **Do Not Disturb**. Haptics use the Pixel's vibration primitives.
+- Respects **Do Not Disturb**. Haptics use the Pixel's vibration primitives, with a different pattern for incoming calls, messages and timers.
 - **Zero frames when idle.** Nothing animates unless something is playing.
 - **Everything is adjustable** live: size, position, colours, spring bounce and speed, timings and per-app blocking. Your settings export as JSON.
 
