@@ -18,6 +18,7 @@ import dev.jotnar.materialisland.model.ActionStyle
 import dev.jotnar.materialisland.model.IslandAction
 import dev.jotnar.materialisland.model.IslandItem
 import dev.jotnar.materialisland.model.Kind
+import dev.jotnar.materialisland.model.LockVisibility
 import java.util.Objects
 
 /** Convierte una notificación en algo que la isla sabe pintar. */
@@ -82,7 +83,43 @@ object NotificationParser {
         return null
     }
 
+    private val ALWAYS_ON_LOCK_SCREEN = setOf(Kind.CALL, Kind.NAVIGATION, Kind.TIMER, Kind.RECORDING)
+
     fun parse(
+        ctx: Context,
+        sbn: StatusBarNotification,
+        s: IslandSettings,
+        canPeek: Boolean,
+    ): Result = when (val r = parseContent(ctx, sbn, s, canPeek)) {
+        is Result.Live -> Result.Live(withLockInfo(r.item, sbn.notification))
+        is Result.Peek -> Result.Peek(withLockInfo(r.item, sbn.notification))
+        else -> r
+    }
+
+    /** Anota qué puede verse con el teléfono bloqueado, respetando lo que declara la app que notifica. */
+    private fun withLockInfo(item: IslandItem, n: Notification): IslandItem {
+        val lock = when {
+            n.visibility == Notification.VISIBILITY_SECRET -> LockVisibility.SECRET
+            n.visibility == Notification.VISIBILITY_PUBLIC -> LockVisibility.SHOW
+            item.kind in ALWAYS_ON_LOCK_SCREEN -> LockVisibility.SHOW
+            else -> LockVisibility.PRIVATE
+        }
+        val public = n.publicVersion?.extras
+        val message = n.category == Notification.CATEGORY_MESSAGE ||
+            runCatching { NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n) }.getOrNull() != null
+        return item.copy(
+            lock = lock,
+            publicTitle = public?.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+            publicText = public?.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: when {
+                item.kind == Kind.MISSED_CALL -> "Missed call"
+                item.kind != Kind.NOTIFICATION && item.kind != Kind.OTP -> null
+                message -> "New message"
+                else -> "New notification"
+            },
+        )
+    }
+
+    private fun parseContent(
         ctx: Context,
         sbn: StatusBarNotification,
         s: IslandSettings,
@@ -335,7 +372,7 @@ object NotificationParser {
         }
         if (t == null && body == null) return null
         val label = appLabel(ctx, pkg)
-        return IslandItem(
+        val item = IslandItem(
             id = "n:" + sbn.key, kind = Kind.NOTIFICATION, pkg = pkg, appLabel = label, appIcon = appIcon(ctx, pkg),
             title = t ?: label, text = body, image = avatar,
             accent = if (n.color != Notification.COLOR_DEFAULT && n.color != 0) n.color or 0xFF000000.toInt() else null,
@@ -343,11 +380,19 @@ object NotificationParser {
             durationMs = s.peekSeconds * 1000L, contentHash = Objects.hash(t, body),
             postedAt = sbn.postTime,
         )
+        return withLockInfo(item, n)
     }
 
     fun copyToClipboard(ctx: Context, text: String) {
         val cm = ctx.getSystemService(ClipboardManager::class.java) ?: return
-        cm.setPrimaryClip(ClipData.newPlainText("Code", text))
+        val clip = ClipData.newPlainText("Code", text)
+        // Que la vista previa del portapapeles de Android no enseñe el código.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            clip.description.extras = android.os.PersistableBundle().apply {
+                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
+        }
+        cm.setPrimaryClip(clip)
     }
 
     private fun largeIcon(ctx: Context, n: Notification): Bitmap? =
@@ -371,11 +416,11 @@ object NotificationParser {
         val inputs = a.remoteInputs?.filter { it.allowFreeFormInput }
         return if (!inputs.isNullOrEmpty()) {
             val all = a.remoteInputs
-            IslandAction(title = title, intent = a.actionIntent, onReply = { txt ->
+            IslandAction(title = title, intent = a.actionIntent, needsUnlock = true, onReply = { txt ->
                 sendRemoteInput(ctx.applicationContext, a.actionIntent, all, txt)
             })
         } else {
-            IslandAction(title = title, intent = a.actionIntent, style = styleFor(title))
+            IslandAction(title = title, intent = a.actionIntent, style = styleFor(title), needsUnlock = a.isAuthenticationRequired)
         }
     }
 

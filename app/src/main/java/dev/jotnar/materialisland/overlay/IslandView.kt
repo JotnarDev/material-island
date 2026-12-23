@@ -45,6 +45,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.automirrored.rounded.Reply
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -1330,6 +1331,10 @@ private fun CardHeader(item: IslandItem, p: IslandPalette, d: Dims) {
                 item.appLabel ?: kindLabel(item.kind), style = MaterialTheme.typography.labelLarge,
                 color = p.variant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
+            if (item.concealed) {
+                Spacer(Modifier.width(Sp.iconText / 2))
+                Icon(Icons.Rounded.Lock, null, tint = p.variant, modifier = Modifier.size(14.dp))
+            }
         }
         Spacer(Modifier.width(d.cameraW))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
@@ -1576,7 +1581,11 @@ private fun MediaFull(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSett
 @Composable
 private fun Avatar(item: IslandItem, p: IslandPalette, size: Dp) {
     val img = item.image
-    if (img != null) {
+    if (item.concealed) {
+        Box(Modifier.size(size).clip(CircleShape).background(p.accentContainer), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Lock, null, tint = p.onAccentContainer, modifier = Modifier.size(size * 0.5f))
+        }
+    } else if (img != null) {
         Image(img.asImageBitmap(), null, Modifier.size(size).clip(CircleShape), contentScale = ContentScale.Crop)
     } else {
         Box(Modifier.size(size).clip(CircleShape).background(p.accentContainer), contentAlignment = Alignment.Center) {

@@ -27,7 +27,7 @@ A tu gusto
 
 Permisos
 
-• Acceso a notificaciones para mostrar música, llamadas, temporizadores y demás. No se guarda ni se envía nada.
+• Acceso a notificaciones para mostrar música, llamadas, temporizadores, mensajes y demás avisos, y responderlos. Con el teléfono bloqueado se oculta el contenido. No se guarda ni se envía nada.
 • Servicio de accesibilidad, solo para dibujar la isla sobre la barra de estado y saber qué app está delante. Nunca lee lo que hay en tu pantalla. La app lo explica antes de que lo actives.
 • Internet solo lo usa At a glance, y solo si lo activas.
 

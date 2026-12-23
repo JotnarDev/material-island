@@ -27,7 +27,7 @@ Make it yours
 
 Permissions
 
-• Notification access to show music, calls, timers and other activities. Nothing is stored or sent anywhere.
+• Notification access to show music, calls, timers, messages and other notifications, and to reply to them. Content is hidden while the phone is locked. Nothing is stored or sent anywhere.
 • Accessibility service, used only to draw the island over the status bar and to know which app is in front. It never reads what is on your screen. The app shows a notice explaining this before you turn it on.
 • Internet is only used by At a glance, and only if you turn it on.
 

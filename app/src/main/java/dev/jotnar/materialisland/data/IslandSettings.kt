@@ -214,6 +214,8 @@ data class IslandSettings(
     val hideInLandscape: Boolean = true,
     val hideInFullscreen: Boolean = true,
     val hideOnLockscreen: Boolean = false,
+    /** Mensajes, códigos y eventos visibles con el teléfono bloqueado. Responder siempre pide desbloquear. */
+    val showContentOnLockscreen: Boolean = false,
     val hideMediaWhenAppOpen: Boolean = true,
     val respectDnd: Boolean = true,
     /** Apaga las notificaciones emergentes del sistema mientras la isla está activa. */

@@ -293,7 +293,7 @@ fun chronoText(item: IslandItem, now: Long): String? {
 
 // ── Iconos por tipo ───────────────────────────────────────────────────
 
-fun kindIcon(item: IslandItem): ImageVector = when (item.kind) {
+fun kindIcon(item: IslandItem): ImageVector = if (item.concealed && !item.kind.persistent) Icons.Rounded.Lock else when (item.kind) {
     Kind.CALL -> Icons.Rounded.Call
     Kind.NAVIGATION -> Icons.Rounded.Navigation
     Kind.TRIP -> dev.jotnar.materialisland.overlay.tripIcon(item.trip)

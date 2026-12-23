@@ -160,7 +160,7 @@ private fun ChipContent(v: GlanceView, data: Glance.Data, h: Dp) {
         }
         GlanceView.CALENDAR -> {
             val e = data.events.firstOrNull()
-            text = calendarChipText(ctx, e)
+            text = if (data.calendarLocked) null else calendarChipText(ctx, e)
             val c = e?.let { Color(it.color) } ?: Color.White
             ({ Icon(Icons.Rounded.CalendarToday, null, tint = c, modifier = Modifier.size(icon * 0.82f)) })
         }
@@ -236,7 +236,8 @@ internal fun GlanceCard(s: IslandSettings, p: IslandPalette, d: Dims, ui: Island
             label = "glanceCard",
         ) { view ->
             if (view == GlanceView.CALENDAR) Padded(view, data, p) {
-                CalendarPage(data.events, data.calendarAllowed, p, cb::onGlanceOpen) { t, x -> Empty(Icons.Rounded.EventAvailable, t, x, p) }
+                if (data.calendarLocked) Empty(Icons.Rounded.Lock, "Calendar hidden", "Unlock to see your events.", p)
+                else CalendarPage(data.events, data.calendarAllowed, p, cb::onGlanceOpen) { t, x -> Empty(Icons.Rounded.EventAvailable, t, x, p) }
             }
             else if (!data.online && !data.hasAny) Padded(view, data, p) { Offline(p) }
             else when (view) {

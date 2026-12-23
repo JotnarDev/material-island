@@ -50,7 +50,7 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 
 ## Why these permissions?
 
-- **Notification access** reads the notifications of apps that are playing, calling, timing or navigating, so the island can show them. Nothing is stored or sent anywhere.
+- **Notification access** reads your notifications, messages included, so the island can show them and reply to them. Nothing is stored or sent anywhere.
 - **Accessibility service** is only used to draw the island over the status bar and to know which app is in front (to hide music while its own app is open). It never reads what's on your screen.
 - **Camera, only for the optional mirror.** Asked the first time you open the *Mirror* shortcut. It's a live preview of the front camera: nothing is recorded or saved.
 - **ADB and Shizuku are optional.** They only skip Android's "restricted settings" screen and enable extras like *Island first* or hiding Android's own notification icons. With [Shizuku](https://shizuku.rikka.app/) the app does it for you, no computer needed.
@@ -260,6 +260,7 @@ adb shell cmd statusbar send-disable-flag notification-icons   # use "none" to b
 ## Privacy and internet
 
 - The island itself never goes online, never tracks you and never shows ads. There is no account and no analytics.
+- **On the lock screen**, message text, senders, codes and calendar events are hidden and you can't reply until you unlock. You can choose to show the content in **Behaviour**.
 - **At a glance** is the only feature that uses the internet, and only if you turn it on: weather from Open-Meteo and scores from ESPN. The calendar is read on the phone and never leaves it. Offline, only weather and scores pause.
 - The app can check GitHub for a new version when you open it. You can turn that off in **About**.
 - On a Pixel, one button in At a glance settings takes you to the launcher setting where you can turn Google's own At a glance on or off.

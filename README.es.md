@@ -50,7 +50,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 
 ## ¿Por qué estos permisos?
 
-- **Acceso a notificaciones** lee las notificaciones de las apps que reproducen, llaman, cuentan tiempo o navegan, para mostrarlas en la isla. No se guarda ni se envía nada.
+- **Acceso a notificaciones** lee tus notificaciones, mensajes incluidos, para mostrarlas en la isla y responderlas. No se guarda ni se envía nada.
 - **Servicio de accesibilidad** solo sirve para dibujar la isla sobre la barra de estado y saber qué app está delante (para ocultar la música si su app está abierta). Nunca lee lo que hay en tu pantalla.
 - **Cámara, solo para el espejo opcional.** Se pide la primera vez que abres el acceso *Espejo*. Es una vista previa de la cámara delantera: no se graba ni se guarda nada.
 - **ADB y Shizuku son opcionales.** Solo evitan la pantalla de "ajustes restringidos" de Android y activan extras como *La isla primero* u ocultar los iconos de notificaciones de Android. Con [Shizuku](https://shizuku.rikka.app/) la app lo hace sola, sin ordenador.
@@ -258,6 +258,7 @@ adb shell cmd statusbar send-disable-flag notification-icons   # "none" para vol
 ## Privacidad e internet
 
 - La isla en sí nunca usa internet, nunca te rastrea y nunca muestra anuncios. No hay cuenta ni analíticas.
+- **En la pantalla de bloqueo** se ocultan el texto de los mensajes, los remitentes, los códigos y los eventos del calendario, y no puedes responder sin desbloquear. Puedes elegir ver el contenido en **Comportamiento**.
 - **At a glance** es lo único que usa internet, y solo si lo activas: clima de Open-Meteo y marcadores de ESPN. El calendario se lee en el teléfono y nunca sale de él. Sin conexión, solo el clima y los marcadores se pausan.
 - La app puede mirar en GitHub si hay versión nueva al abrirla. Se puede apagar en **About**.
 - En Pixel, un botón en los ajustes de At a glance te lleva al ajuste del launcher para encender o apagar el At a glance de Google.

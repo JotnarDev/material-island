@@ -1,5 +1,8 @@
 package dev.jotnar.materialisland.overlay
 
+import kotlinx.coroutines.flow.Flow
+import dev.jotnar.materialisland.core.LockScreen
+import dev.jotnar.materialisland.core.IslandState
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -87,6 +90,25 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     private val landscape = MutableStateFlow(isLandscape())
     private val locked = MutableStateFlow(false)
     private val fullscreen = MutableStateFlow(false)
+    /** Bloqueado con PIN, patrón o huella. Un bloqueo de solo deslizar no protege nada. */
+    private val secureLocked = MutableStateFlow(isSecureLocked())
+
+    /** null = desbloqueado; si no, si el usuario quiere ver el contenido con el teléfono bloqueado. */
+    private val lockFilter: Flow<Boolean?> = combine(secureLocked, SettingsStore.flow) { lock, s ->
+        if (lock) s.showContentOnLockscreen else null
+    }.distinctUntilChanged()
+
+    /** Lo que la isla puede enseñar ahora mismo. */
+    private val shownState = combine(IslandStore.state, lockFilter) { st, show ->
+        if (show == null) st
+        else IslandState(st.live.mapNotNull { LockScreen.filter(it, show) }, st.transient?.let { LockScreen.filter(it, show) })
+    }
+    private val shownUnread = combine(IslandStore.unread, lockFilter) { list, show ->
+        if (show == null) list else list.mapNotNull { LockScreen.filter(it, show) }
+    }
+    private val shownGlance = combine(dev.jotnar.materialisland.core.Glance.data, lockFilter) { g, show ->
+        if (show != false) g else g.withoutCalendar()
+    }
 
     private val hidden: StateFlow<Boolean> = combine(
         landscape, locked, fullscreen, SettingsStore.flow,
@@ -95,7 +117,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val ui: StateFlow<IslandUi> = combine(
-        IslandStore.state, expandedId, hidden, replyingId, copiedId,
+        shownState, expandedId, hidden, replyingId, copiedId,
     ) { st, exp, hide, reply, copied ->
         val primary = st.primary
         val pages = if (st.transient == null) IslandStore.pages(st.live) else emptyList()
@@ -105,10 +127,10 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
             shortcuts = exp == SHORTCUTS_ID && primary == null,
             glance = exp == GLANCE_ID,
         )
-    }.combine(IslandStore.unread) { u, unread -> u.copy(unread = unread) }
+    }.combine(shownUnread) { u, unread -> u.copy(unread = unread) }
         .combine(fullMedia) { u, full -> u.copy(full = full && u.expanded && u.state.primary?.kind == Kind.MEDIA) }
         .combine(shortcutTick) { u, t -> u.copy(shortcutTick = t) }
-        .combine(dev.jotnar.materialisland.core.Glance.data) { u, g -> u.copy(glanceData = g) }
+        .combine(shownGlance) { u, g -> u.copy(glanceData = g) }
         .combine(combine(SettingsStore.flow, glanceSel, ::Pair)) { u, (st, sel) ->
             val views = dev.jotnar.materialisland.data.GlanceView.entries.filter { it in st.glanceViews }
             val on = st.glanceEnabled && views.isNotEmpty()
@@ -117,12 +139,31 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
                 glanceView = views.getOrNull(Math.floorMod(sel.first, views.size.coerceAtLeast(1))),
                 glanceDir = sel.second, glanceCount = views.size,
             )
-        }.stateIn(scope, SharingStarted.Eagerly, IslandUi(IslandStore.state.value, false, false))
+        }.stateIn(scope, SharingStarted.Eagerly, IslandUi(IslandState(), false, false))
 
     private var collapseJob: Job? = null
 
     private val screenReceiver = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) = refreshLocked()
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.action == Intent.ACTION_SCREEN_OFF) onScreenOff() else refreshLocked()
+        }
+    }
+
+    /**
+     * Al apagar la pantalla se pliega todo y se descarta lo que se estuviera escribiendo. El bloqueo puede
+     * tardar unos segundos en activarse: hasta que se encienda se da por hecho, para no enseñar nada de más.
+     */
+    private fun onScreenOff() {
+        endReply()
+        collapse(silent = true)
+        val km = service.getSystemService(KeyguardManager::class.java)
+        locked.value = km?.isKeyguardLocked == true
+        secureLocked.value = km?.isDeviceSecure == true
+    }
+
+    private fun isSecureLocked(): Boolean {
+        val km = service.getSystemService(KeyguardManager::class.java) ?: return false
+        return km.isKeyguardLocked && km.isDeviceSecure
     }
 
     // ── Ciclo de vida ───────────────────────────────────────────────────
@@ -170,6 +211,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     private fun refreshLocked() {
         val km = service.getSystemService(KeyguardManager::class.java)
         locked.value = km?.isKeyguardLocked == true
+        secureLocked.value = isSecureLocked()
     }
 
     private fun isLandscape() = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -515,6 +557,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     }
 
     override fun onAction(item: IslandItem, action: IslandAction) {
+        if (action.needsUnlock && isSecureLocked()) { refreshLocked(); return }
         Actions.run(service, action)
         if (!item.kind.persistent) {
             collapse(silent = true); IslandStore.dismissTransient(item.id)
@@ -522,6 +565,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     }
 
     override fun onReplyStart(item: IslandItem) {
+        if (isSecureLocked()) { refreshLocked(); return }
         IslandStore.hold(true)
         collapseJob?.cancel()
         if (expandedId.value != item.id) expandedId.value = item.id
@@ -531,6 +575,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     }
 
     override fun onReplySend(item: IslandItem, action: IslandAction, text: String) {
+        if (isSecureLocked()) { refreshLocked(); onReplyCancel(); return }
         action.onReply?.invoke(text)
         Haptics.click()
         endReply()
@@ -578,7 +623,9 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     override fun onBubbleTap(item: IslandItem) {
         Haptics.tick()
         // Abre el mensaje en la isla para leerlo y responder sin salir de lo que estás haciendo.
-        IslandStore.show(item.copy(durationMs = SettingsStore.current.peekSeconds * 1000L))
+        // Se guarda el original, no la versión filtrada por el bloqueo: al desbloquear vuelve el contenido.
+        val original = IslandStore.unread.value.firstOrNull { it.id == item.id } ?: item
+        IslandStore.show(original.copy(durationMs = SettingsStore.current.peekSeconds * 1000L))
         IslandStore.hold(true)
         expandedId.value = item.id
         scheduleCollapse()

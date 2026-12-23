@@ -1,14 +1,15 @@
 # Privacy policy: Material Island
 
-_Last updated: November 28, 2026_
+_Last updated: December 22, 2026_
 
 Material Island is a dynamic island app for Android made by JotnarDev. This policy explains what data the app handles. It has no account and no server of its own.
 
 ## Data that stays on your phone
 
-- **Notifications.** With notification access, the app reads the notifications of apps that are playing music, in a call, timing, navigating or downloading, to show them in the island. They are processed only on your device. They are never stored or sent anywhere.
+- **Notifications.** With notification access, the app reads your notifications to show them in the island: music, calls, timers, navigation, downloads, deliveries and, by default, every other notification, including messages and verification codes. From the island you can reply to a message or press the notification's own buttons; the reply is handed to the app that sent the notification. You can limit this to messages or turn it off, and block single apps. Notifications are processed only on your device. They are never stored or sent anywhere by Material Island.
+- **Lock screen.** On a phone protected by a PIN, pattern or fingerprint, the island hides message text, senders, codes and calendar events while it is locked, and does not let you reply. You can choose to show the content in **Behaviour**; replying still requires unlocking. Calls, music, timers and navigation stay visible.
 - **Accessibility service.** It is used only to draw the island over the status bar and to know which app is in the foreground. It doesn't read the content of your screen, what you type or your passwords. Nothing from it is stored or sent anywhere.
-- **Calendar.** If you turn on the *Calendar* view of At a glance and allow calendar access, the app reads your upcoming events (today and tomorrow) from the calendars already synced on your phone, such as Google Calendar. It only reads them, on your device, to show the next event. They are never stored or sent anywhere.
+- **Calendar.** If you turn on the *Calendar* view of At a glance and allow calendar access, the app reads your upcoming events (today and tomorrow) from the calendars already synced on your phone, such as Google Calendar. It only reads them, on your device, to show the next event and, if it has a video call link (Meet, Zoom, Teams), to open it when you tap the button. They are never stored or sent anywhere.
 - **Camera and microphone indicator.** The app is told by Android when the camera or the microphone is in use, to show a dot in the island. It never uses the microphone.
 - **Mirror (optional).** If you add the *Mirror* shortcut and open it, the app asks for the camera permission and shows a live preview of the front camera. Nothing is recorded, saved, analysed or sent: there is only a preview on screen, and the camera is released as soon as the mirror closes. Without the shortcut, the app never opens the camera.
 - **Settings** are saved only on your device. *Backup* exports them to a file that you choose.

@@ -119,6 +119,8 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
 
+    testImplementation("junit:junit:4.13.2")
+
     // Solo en la versión de Play: anuncios en ajustes y el consentimiento (RGPD) de Google.
     "playImplementation"("com.google.android.gms:play-services-ads:25.5.0")
     "playImplementation"("com.google.android.ump:user-messaging-platform:4.0.0")

@@ -43,6 +43,16 @@ enum class Kind(val priority: Int, val persistent: Boolean) {
 
 enum class ActionStyle { NORMAL, POSITIVE, NEGATIVE }
 
+/** Qué se puede enseñar de un elemento con el teléfono bloqueado (ver [dev.jotnar.materialisland.core.LockScreen]). */
+enum class LockVisibility {
+    /** Entero: llamadas, música, temporizadores, eventos del sistema y notificaciones que se declaran públicas. */
+    SHOW,
+    /** Sin contenido, salvo que el usuario elija mostrarlo. */
+    PRIVATE,
+    /** No aparece. */
+    SECRET,
+}
+
 data class IslandAction(
     val title: String,
     val intent: PendingIntent?,
@@ -51,6 +61,8 @@ data class IslandAction(
     val onReply: ((String) -> Unit)? = null,
     /** Acción local (demo, copiar código...). Tiene prioridad sobre [intent]. */
     val onClick: (() -> Unit)? = null,
+    /** No se ofrece ni se ejecuta con el teléfono bloqueado (responder, o lo que la app marque). */
+    val needsUnlock: Boolean = false,
 )
 
 data class MediaInfo(
@@ -156,4 +168,10 @@ data class IslandItem(
     val durationMs: Long = 4000L,
     val contentHash: Int = 0,
     val postedAt: Long = System.currentTimeMillis(),
+    val lock: LockVisibility = LockVisibility.SHOW,
+    /** Lo que se enseña en su lugar cuando el contenido está oculto. */
+    val publicTitle: String? = null,
+    val publicText: String? = null,
+    /** El contenido está oculto ahora mismo: la isla pone un candado. */
+    val concealed: Boolean = false,
 )

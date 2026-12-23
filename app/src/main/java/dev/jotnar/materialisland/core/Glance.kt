@@ -71,12 +71,15 @@ object Glance {
         val events: List<CalendarReader.Event> = emptyList(),
         /** Falso si falta el permiso de calendario. */
         val calendarAllowed: Boolean = true,
+        /** Eventos ocultos por la pantalla de bloqueo. */
+        val calendarLocked: Boolean = false,
         val online: Boolean = true,
         val updatedAt: Long = 0,
     ) {
         val hasAny get() = weather != null || events.isNotEmpty() || games.isNotEmpty() || alerts.isNotEmpty()
         /** Partido en vivo para la píldora: primero los de equipos favoritos. */
         val liveGame get() = games.firstOrNull { it.live && it.favorite } ?: games.firstOrNull { it.live }
+        fun withoutCalendar() = copy(events = emptyList(), alerts = alerts.filter { it.kind != AlertKind.EVENT }, calendarLocked = true)
     }
 
     private val _data = MutableStateFlow(Data())

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Button
@@ -435,6 +436,15 @@ fun BehaviorScreen(onBack: () -> Unit) {
             { SwitchRow("On the lock screen", s.hideOnLockscreen, icon = Icons.Rounded.Lock) { v -> set { it.copy(hideOnLockscreen = v) } } },
             { SwitchRow("Music while its app is open", s.hideMediaWhenAppOpen, icon = Icons.Rounded.MusicOff) { v -> set { it.copy(hideMediaWhenAppOpen = v) } } },
             { SwitchRow("Respect Do Not Disturb", s.respectDnd, "No alerts when Do Not Disturb blocks them", Icons.Rounded.DoNotDisturbOn) { v -> set { it.copy(respectDnd = v) } } },
+        )
+        GroupTitle("Privacy")
+        Group(
+            {
+                SwitchRow(
+                    "Show content on the lock screen", s.showContentOnLockscreen,
+                    "Messages, codes and calendar events. Replying always needs unlocking", Icons.Rounded.Visibility,
+                ) { v -> set { it.copy(showContentOnLockscreen = v) } }
+            },
         )
         GroupTitle("Feel")
         Group(
