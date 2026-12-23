@@ -130,6 +130,13 @@ enum class OpenStyle(val label: String) {
     BAR("Liquid bar"),
 }
 
+/** Cuándo puede salir una app en la isla. Sin regla sale siempre; «nunca» son las [IslandSettings.blockedApps]. */
+enum class AppRule(val label: String) {
+    UNLOCKED("Only when unlocked"),
+    HEADPHONES("Only with headphones"),
+    PRIVATE("Hide content when locked"),
+}
+
 enum class NotificationMode(val label: String) {
     ALL("All"),
     MESSAGES("Messages only"),
@@ -282,6 +289,7 @@ data class IslandSettings(
 
     // ── Apps ─────────────────────────────────────────────────────────
     val blockedApps: Set<String> = emptySet(),
+    val appRules: Map<String, AppRule> = emptyMap(),
 )
 
 /** Guarda y publica la configuración. La app y el overlay comparten proceso, así que comparten este objeto. */

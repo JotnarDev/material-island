@@ -21,7 +21,8 @@ object LockScreen {
             compactText = item.compactText.takeIf { item.kind == Kind.MISSED_CALL || item.kind == Kind.TRIP },
             value = if (item.kind == Kind.PAYMENT) "Done" else null,
             otp = null,
-            actions = emptyList(),
+            // Una llamada se puede contestar o colgar sin saber de quién es.
+            actions = if (item.kind == Kind.CALL) item.actions.filterNot { it.needsUnlock } else emptyList(),
             trip = item.trip?.copy(driver = null, plate = null, vehicle = null),
             concealed = true,
         )

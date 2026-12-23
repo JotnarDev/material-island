@@ -154,6 +154,7 @@ And also:
 - **Configurable gestures** on the island (tap, hold, swipe in every direction) and on the resting camera (flashlight, screenshot, quick settings…).
 - **Mirror with a ring light.** An optional shortcut opens the front camera in a card that grows out of the camera. The ring light turns its border warm white and the screen to full brightness for low light. Nothing is recorded or saved.
 - **Hides itself** in landscape, in fullscreen video and games, and on the lock screen.
+- **Per-app rules.** In **Apps**, each app can show always, only when unlocked, only with headphones, with its content hidden while locked, or never.
 - **Copy report** (in About) puts your phone model, Android version and recent errors on the clipboard for a bug report, without message content.
 - **Works with TalkBack.** Every control has a name, arriving alerts are announced, swipe gestures are also TalkBack actions and an open card doesn't close by itself.
 - Respects **Do Not Disturb**. Haptics use the Pixel's vibration primitives.

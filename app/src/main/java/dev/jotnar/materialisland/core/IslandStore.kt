@@ -93,8 +93,7 @@ object IslandStore {
     fun get(id: String): IslandItem? = liveItems.value[id] ?: queue.value.firstOrNull { it.id == id }
 
     /** Pasa la segunda actividad a la isla (tocar la burbuja). */
-    fun cycle() {
-        val live = state.value.live
+    fun cycle(live: List<IslandItem> = state.value.live) {
         if (live.size < 2) return
         preferredId.value = live[1].id
     }
@@ -107,8 +106,7 @@ object IslandStore {
         live.sortedWith(compareBy<IslandItem> { it.postedAt }.thenBy { it.id })
 
     /** Recorre todas las actividades en orden ([step] 1 = siguiente, -1 = anterior). Devuelve la nueva. */
-    fun step(step: Int): IslandItem? {
-        val live = state.value.live
+    fun step(step: Int, live: List<IslandItem> = state.value.live): IslandItem? {
         if (live.size < 2) return null
         val order = pages(live)
         val i = order.indexOfFirst { it.id == live[0].id }.coerceAtLeast(0)

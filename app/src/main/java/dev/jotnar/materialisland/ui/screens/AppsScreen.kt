@@ -1,5 +1,11 @@
 package dev.jotnar.materialisland.ui.screens
 
+import dev.jotnar.materialisland.data.AppRule
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.selection.selectable
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -52,6 +58,7 @@ fun AppsScreen(onBack: () -> Unit) {
     val s by SettingsStore.flow.collectAsStateWithLifecycle()
     var apps by remember { mutableStateOf<List<AppEntry>?>(null) }
     var query by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<AppEntry?>(null) }
 
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) {
@@ -67,7 +74,7 @@ fun AppsScreen(onBack: () -> Unit) {
         }
     }
 
-    SettingsScaffold("Apps", onBack, "Turn an app off so it never shows up in the island") {
+    SettingsScaffold("Apps", onBack, "Turn an app off so it never shows up in the island, or tap it to choose when it can") {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, singleLine = true,
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
@@ -94,14 +101,14 @@ fun AppsScreen(onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.surfaceBright,
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().clickable { toggle(app.pkg, allowed) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().clickable { editing = app }.padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         app.icon?.let { Image(it.asImageBitmap(), null, Modifier.size(40.dp).clip(CircleShape)) }
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(app.label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(app.pkg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(s.appRules[app.pkg]?.label?.takeIf { allowed } ?: app.pkg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Switch(checked = allowed, onCheckedChange = { toggle(app.pkg, allowed) })
                     }
@@ -109,6 +116,48 @@ fun AppsScreen(onBack: () -> Unit) {
             }
         }
     }
+        editing?.let { RuleDialog(it.label, it.pkg, it.pkg in s.blockedApps, s.appRules[it.pkg]) { editing = null } }
+}
+
+/** «Nunca» usa la lista de bloqueadas, la misma que el interruptor. */
+@Composable
+private fun RuleDialog(app: String, pkg: String, blocked: Boolean, rule: AppRule?, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
+        title = { Text(app) },
+        text = {
+            Column {
+                val options = listOf<Pair<String, () -> Unit>>(
+                    "Always" to { setRule(pkg, null, blocked = false) },
+                ) + AppRule.entries.map { r -> r.label to { setRule(pkg, r, blocked = false) } } +
+                    ("Never" to { setRule(pkg, null, blocked = true) })
+                val selected = when {
+                    blocked -> options.lastIndex
+                    rule == null -> 0
+                    else -> rule.ordinal + 1
+                }
+                options.forEachIndexed { i, (label, choose) ->
+                    Row(
+                        Modifier.fillMaxWidth().selectable(selected = i == selected, role = Role.RadioButton) { choose(); onClose() }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = i == selected, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+    )
+}
+
+private fun setRule(pkg: String, rule: AppRule?, blocked: Boolean) = SettingsStore.update {
+    it.copy(
+        blockedApps = if (blocked) it.blockedApps + pkg else it.blockedApps - pkg,
+        appRules = if (rule == null) it.appRules - pkg else it.appRules + (pkg to rule),
+    )
 }
 
 private fun toggle(pkg: String, currentlyAllowed: Boolean) = SettingsStore.update {

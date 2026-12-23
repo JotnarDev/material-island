@@ -1,7 +1,7 @@
 package dev.jotnar.materialisland.overlay
 
 import kotlinx.coroutines.flow.Flow
-import dev.jotnar.materialisland.core.LockScreen
+import dev.jotnar.materialisland.core.Visibility
 import dev.jotnar.materialisland.core.IslandState
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
@@ -20,6 +20,9 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
@@ -89,7 +92,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     private val replyingId = MutableStateFlow<String?>(null)
     private val copiedId = MutableStateFlow<String?>(null)
     private val landscape = MutableStateFlow(isLandscape())
-    private val locked = MutableStateFlow(false)
+    private val locked = MutableStateFlow(service.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true)
     private val fullscreen = MutableStateFlow(false)
     private val accessibility = service.getSystemService(AccessibilityManager::class.java)
     private val screenReader = MutableStateFlow(accessibility.isTouchExplorationEnabled)
@@ -97,21 +100,24 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     /** Bloqueado con PIN, patrón o huella. Un bloqueo de solo deslizar no protege nada. */
     private val secureLocked = MutableStateFlow(isSecureLocked())
 
-    /** null = desbloqueado; si no, si el usuario quiere ver el contenido con el teléfono bloqueado. */
-    private val lockFilter: Flow<Boolean?> = combine(secureLocked, SettingsStore.flow) { lock, s ->
-        if (lock) s.showContentOnLockscreen else null
+    private val audio = service.getSystemService(AudioManager::class.java)
+    private val headphones = MutableStateFlow(headphonesConnected())
+    private val audioCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) { headphones.value = headphonesConnected() }
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) { headphones.value = headphonesConnected() }
+    }
+
+    private val visibility = combine(locked, secureLocked, headphones, SettingsStore.flow) { lock, secure, phones, s ->
+        Visibility(lock, secure, phones, s.showContentOnLockscreen, s.appRules)
     }.distinctUntilChanged()
 
     /** Lo que la isla puede enseñar ahora mismo. */
-    private val shownState = combine(IslandStore.state, lockFilter) { st, show ->
-        if (show == null) st
-        else IslandState(st.live.mapNotNull { LockScreen.filter(it, show) }, st.transient?.let { LockScreen.filter(it, show) })
+    private val shownState = combine(IslandStore.state, visibility) { st, v ->
+        IslandState(st.live.mapNotNull(v::apply), st.transient?.let(v::apply))
     }
-    private val shownUnread = combine(IslandStore.unread, lockFilter) { list, show ->
-        if (show == null) list else list.mapNotNull { LockScreen.filter(it, show) }
-    }
-    private val shownGlance = combine(dev.jotnar.materialisland.core.Glance.data, lockFilter) { g, show ->
-        if (show != false) g else g.withoutCalendar()
+    private val shownUnread = combine(IslandStore.unread, visibility) { list, v -> list.mapNotNull(v::apply) }
+    private val shownGlance = combine(dev.jotnar.materialisland.core.Glance.data, visibility) { g, v ->
+        if (v.secure && !v.showContentOnLockscreen) g.withoutCalendar() else g
     }
 
     private val hidden: StateFlow<Boolean> = combine(
@@ -189,6 +195,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         )
         refreshLocked()
         accessibility.addTouchExplorationStateChangeListener(screenReaderListener)
+        audio.registerAudioDeviceCallback(audioCallback, null)
         // Los avisos duran lo que el usuario haya pedido en Accesibilidad; con lector de pantalla, al menos 10 s.
         IslandStore.timeoutFor = { ms -> readingTime(ms, if (screenReader.value) 10_000L else 0L) }
         dev.jotnar.materialisland.core.Glance.start(service)
@@ -210,6 +217,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     fun stop() {
         dev.jotnar.materialisland.core.Glance.stop()
         accessibility.removeTouchExplorationStateChangeListener(screenReaderListener)
+        audio.unregisterAudioDeviceCallback(audioCallback)
         IslandStore.timeoutFor = { it }
         runCatching { service.unregisterReceiver(screenReceiver) }
         view?.let { runCatching { wm.removeViewImmediate(it) } }
@@ -228,6 +236,8 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         locked.value = km?.isKeyguardLocked == true
         secureLocked.value = isSecureLocked()
     }
+
+    private fun headphonesConnected() = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in HEADPHONE_TYPES }
 
     private fun isLandscape() = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -443,7 +453,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
 
     override fun onNextActivity() {
         val open = expandedId.value != null
-        val next = IslandStore.step(1) ?: return
+        val next = IslandStore.step(1, ui.value.state.live) ?: return
         if (open) { fullMedia.value = false; endReply(); expandedId.value = next.id }
     }
 
@@ -559,8 +569,8 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
             GestureAction.PLAY_PAUSE -> if (item.kind == Kind.MEDIA) onMedia(item, MediaCmd.PLAY_PAUSE) else expand(item.id)
             GestureAction.NEXT_ACTIVITY -> {
                 val open = mode == Mode.EXPANDED && expandedId.value == item.id
-                if (IslandStore.state.value.transient != null) return
-                val next = IslandStore.step(step) ?: return
+                if (ui.value.state.transient != null) return
+                val next = IslandStore.step(step, ui.value.state.live) ?: return
                 Haptics.tick()
                 // Con la tarjeta abierta se pasa a la siguiente sin cerrarla (los puntos dicen en cuál estás).
                 if (open) { fullMedia.value = false; endReply(); expandedId.value = next.id; scheduleCollapse() } else collapse(silent = true)
@@ -678,12 +688,17 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
 
     override fun onSecondaryTap() {
         Haptics.tick()
-        IslandStore.cycle()
+        IslandStore.cycle(ui.value.state.live)
     }
 
     companion object {
         /** Posición a partir de la cual «anterior» vuelve al principio de la canción. */
         private const val RESTART_MS = 3_000L
+        /** Android no distingue unos auriculares Bluetooth de un parlante: A2DP cuenta. */
+        private val HEADPHONE_TYPES = setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID,
+        )
         private const val TAG = "MaterialIsland"
     }
 }
