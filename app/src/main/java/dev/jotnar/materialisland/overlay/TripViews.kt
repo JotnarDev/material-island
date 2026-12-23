@@ -176,7 +176,8 @@ internal fun TripBody(item: IslandItem, p: IslandPalette, actions: @Composable (
         }
     }
     Spacer(Modifier.height(Sp.group + 4.dp))
-    TripTrack(item, t, p)
+    // Si la app manda su propia barra (Android 16), es más fiel que las cuatro etapas deducidas del texto.
+    if (item.line != null) SegmentedProgress(item.line, p, fallbackIcon = tripIcon(t)) else TripTrack(item, t, p)
     if (t.driver != null || t.plate != null) {
         Spacer(Modifier.height(Sp.group))
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -130,7 +130,7 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 | **Calls** | Pulsing green icon with "Incoming" or a live timer | Answer / decline / hang up, styled like the Pixel dialer |
 | **Timers** | Live countdown | Big digits plus the Clock app's own actions |
 | **Navigation** | Turn arrow and distance | Instruction, arrival time, exit |
-| **Downloads & Live Updates** | Progress ring | Wavy progress bar plus actions (Android 16 promoted notifications) |
+| **Downloads & Live Updates** | Progress ring | Wavy progress bar plus actions. Android 16 Live Updates keep their own coloured segments, milestones and tracker icon |
 | **Messages** | Unread chats as bubbles to the left of the island | Read and reply without leaving the app you're in |
 | **Verification codes** | Wide pill showing the code; tap to copy | — |
 | **Charging** | Wavy ring with the level counting up | Time to full, normal or fast, cable or wireless, watts, temperature |

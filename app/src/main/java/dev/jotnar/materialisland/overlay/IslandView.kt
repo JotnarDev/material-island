@@ -1777,7 +1777,10 @@ private fun ProgressBody(item: IslandItem, p: IslandPalette, cb: IslandCallbacks
         }
         if (item.indeterminate) { Spacer(Modifier.width(Sp.group)); LoadingIndicator(Modifier.size(Sp.action), color = p.accent) }
     }
-    if (!item.indeterminate && item.progress >= 0f) {
+    if (item.line != null) {
+        Spacer(Modifier.height(Sp.group))
+        SegmentedProgress(item.line, p)
+    } else if (!item.indeterminate && item.progress >= 0f) {
         Spacer(Modifier.height(Sp.group))
         WavyProgress(item.progress, animate = true, color = p.accent, track = p.track)
     }

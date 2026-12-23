@@ -126,6 +126,25 @@ data class TripInfo(
     }
 }
 
+/**
+ * La barra de una Live Update de Android 16 (`Notification.ProgressStyle`): tramos, hitos y avance.
+ * Las posiciones van de 0 a [max]; un color null es «el de la isla».
+ */
+data class ProgressLine(
+    val segments: List<Segment>,
+    val points: List<Point>,
+    val progress: Int,
+    val max: Int,
+    /** Lo que queda por delante del avance se apaga. */
+    val styledByProgress: Boolean = true,
+    /** Icono que la app pone sobre el avance (un coche, una moto...). */
+    val tracker: Bitmap? = null,
+) {
+    data class Segment(val length: Int, val color: Int? = null)
+    data class Point(val position: Int, val color: Int? = null)
+    val fraction get() = if (max > 0) (progress.toFloat() / max).coerceIn(0f, 1f) else 0f
+}
+
 data class IslandItem(
     val id: String,
     val kind: Kind,
@@ -144,6 +163,8 @@ data class IslandItem(
     /** 0..1, o -1 si no hay progreso. */
     val progress: Float = -1f,
     val indeterminate: Boolean = false,
+    /** Barra por tramos de una Live Update (Android 16+), si la app la manda. */
+    val line: ProgressLine? = null,
     /** Base del cronómetro (System.currentTimeMillis) o 0. */
     val chronoBase: Long = 0L,
     val countDown: Boolean = false,

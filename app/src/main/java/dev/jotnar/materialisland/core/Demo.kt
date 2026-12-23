@@ -9,13 +9,14 @@ import dev.jotnar.materialisland.model.IslandAction
 import dev.jotnar.materialisland.model.IslandItem
 import dev.jotnar.materialisland.model.Kind
 import dev.jotnar.materialisland.model.MediaInfo
+import dev.jotnar.materialisland.model.ProgressLine
 
 /** Actividades falsas para probar la isla sin esperar a que pasen de verdad. */
 object Demo {
     enum class Type(val label: String) {
         MEDIA("Music"), CALL("Call"), TIMER("Timer"), NAV("Navigation"),
         DOWNLOAD("Download"), MESSAGE("Message"), OTP("Code"), CHARGING("Charging"),
-        BLUETOOTH("Bluetooth"), SPEAKER("Speaker"), LAPTOP("Laptop"), RINGER("Vibrate"), RIDE("Ride"), ORDER("Order"), PARCEL("Package"), PRIVACY("Camera in use"), MISSED("Missed call"),
+        BLUETOOTH("Bluetooth"), SPEAKER("Speaker"), LAPTOP("Laptop"), RINGER("Vibrate"), RIDE("Ride"), ORDER("Order"), LIVE("Live update"), PARCEL("Package"), PRIVACY("Camera in use"), MISSED("Missed call"),
     }
 
     /** Fondo de dos campos planos: color a y un gran círculo de color b en la esquina. */
@@ -227,6 +228,22 @@ object Demo {
                         id = "demo:parcel", kind = Kind.TRIP, title = "Out for delivery", text = "Headphones case · 1 package",
                         appLabel = "Store", compactText = trip.eta, trip = trip,
                         actions = listOf(IslandAction("Close", null, onClick = { IslandStore.remove("demo:parcel") })),
+                    ),
+                )
+            }
+            Type.LIVE -> {
+                val line = ProgressLine(
+                    segments = listOf(
+                        ProgressLine.Segment(30, 0xFF81C995.toInt()), ProgressLine.Segment(50), ProgressLine.Segment(20, 0xFFFDD663.toInt()),
+                    ),
+                    points = listOf(ProgressLine.Point(30), ProgressLine.Point(80)),
+                    progress = 55, max = 100,
+                )
+                IslandStore.upsert(
+                    IslandItem(
+                        id = "demo:live", kind = Kind.LIVE, title = "Flight to Lima", text = "Boarding at gate B12",
+                        appLabel = "Travel", compactText = "B12", progress = line.fraction, line = line,
+                        actions = listOf(IslandAction("Close", null, onClick = { IslandStore.remove("demo:live") })),
                     ),
                 )
             }

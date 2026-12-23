@@ -8,6 +8,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
@@ -19,6 +20,7 @@ import dev.jotnar.materialisland.model.IslandAction
 import dev.jotnar.materialisland.model.IslandItem
 import dev.jotnar.materialisland.model.Kind
 import dev.jotnar.materialisland.model.LockVisibility
+import dev.jotnar.materialisland.model.ProgressLine
 import java.util.Objects
 
 /** Convierte una notificación en algo que la isla sabe pintar. */
@@ -207,14 +209,15 @@ object NotificationParser {
         if (ongoing && Trips.isTripApp(pkg) && (title != null || text != null)) {
             if (!s.trips) return Result.Ignore
             val trip = Trips.parse(pkg, title, text, shortCritical, key = sbn.key)
+            val line = progressLine(ctx, n)
             return Result.Live(
                 IslandItem(
                     id = id, kind = Kind.TRIP, pkg = pkg, appLabel = label, appIcon = icon,
                     title = title ?: label, text = text, image = large, accent = accent,
                     compactText = trip.eta ?: trip.stages[trip.stage],
-                    progress = if (pMax > 0) p.toFloat() / pMax else -1f,
+                    progress = if (pMax > 0) p.toFloat() / pMax else line?.fraction ?: -1f, line = line,
                     actions = actions.take(2), contentIntent = n.contentIntent, trip = trip,
-                    contentHash = Objects.hash(title, text, p, shortCritical),
+                    contentHash = Objects.hash(title, text, p, shortCritical, line?.segments, line?.points, line?.progress),
                 ),
             )
         }
@@ -255,14 +258,16 @@ object NotificationParser {
         val promoted = ex.getBoolean("android.requestPromotedOngoing", false)
         if (ongoing && promoted && (title != null || text != null)) {
             if (!s.liveUpdates) return Result.Ignore
+            val line = progressLine(ctx, n)
             return Result.Live(
                 IslandItem(
                     id = id, kind = Kind.LIVE, pkg = pkg, appLabel = label, appIcon = icon,
                     title = title ?: label, text = text, image = large, accent = accent,
                     compactText = shortCritical ?: title,
-                    progress = if (pMax > 0) p.toFloat() / pMax else -1f, indeterminate = indeterminate,
+                    progress = if (pMax > 0) p.toFloat() / pMax else line?.fraction ?: -1f,
+                    indeterminate = indeterminate, line = line,
                     actions = actions.take(3), contentIntent = n.contentIntent,
-                    contentHash = Objects.hash(title, text, p),
+                    contentHash = Objects.hash(title, text, p, line?.segments, line?.points, line?.progress),
                 ),
             )
         }
@@ -393,6 +398,26 @@ object NotificationParser {
             }
         }
         cm.setPrimaryClip(clip)
+    }
+
+    /** La barra por tramos de `Notification.ProgressStyle`, reconstruida con la API pública de Android 16. */
+    private fun progressLine(ctx: Context, n: Notification): ProgressLine? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return null
+        return runCatching {
+            val style = Notification.Builder.recoverBuilder(ctx, n).style as? Notification.ProgressStyle ?: return null
+            if (style.isProgressIndeterminate) return null
+            fun color(c: Int) = c.takeIf { it != Notification.COLOR_DEFAULT }?.let { it or 0xFF000000.toInt() }
+            val segments = style.progressSegments.filter { it.length > 0 }.map { ProgressLine.Segment(it.length, color(it.color)) }
+            val points = style.progressPoints.map { ProgressLine.Point(it.position, color(it.color)) }
+            val tracker = runCatching { style.progressTrackerIcon?.loadDrawable(ctx)?.toBitmap(64, 64) }.getOrNull()
+            // Sin nada que dibujar, se queda la barra de siempre.
+            if (segments.isEmpty() && points.isEmpty() && tracker == null) return null
+            val max = segments.sumOf { it.length }.takeIf { it > 0 } ?: style.progressMax
+            ProgressLine(
+                segments.ifEmpty { listOf(ProgressLine.Segment(max)) }, points,
+                progress = style.progress, max = max, styledByProgress = style.isStyledByProgress, tracker = tracker,
+            )
+        }.getOrNull()
     }
 
     private fun largeIcon(ctx: Context, n: Notification): Bitmap? =

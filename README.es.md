@@ -119,7 +119,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 | Llamadas | Icono verde que late + "Entrante" o cronómetro | Contestar / rechazar / colgar al estilo del marcador del Pixel |
 | Temporizadores | Cuenta atrás en vivo | Número grande + acciones del Reloj |
 | Navegación | Flecha de giro + distancia | Instrucción, llegada, salir |
-| Descargas / Live Updates | Anillo de progreso | Barra ondulada + acciones |
+| Descargas / Live Updates | Anillo de progreso | Barra ondulada + acciones. Las Live Updates de Android 16 conservan sus tramos de color, hitos e icono |
 | Mensajes | — | Aviso con respuesta rápida desde la isla |
 | Códigos (OTP) | Píldora ancha con el código; tocar = copiar | — |
 | Carga | Anillo ondulado con el porcentaje subiendo | Tiempo hasta el 100 %, normal o rápida, cable o inalámbrica, vatios, temperatura |
