@@ -3,6 +3,13 @@ package dev.jotnar.materialisland.i18n
 /** Diccionario inglés → español. Generado a partir de los textos de la app; claves idénticas al código. */
 internal object Es {
     val exact: Map<String, String> = hashMapOf(
+        "now" to "ahora",
+        "FAST" to "RÁPIDA",
+        "350 m · Turn right" to "350 m · Gira a la derecha",
+        "Evergreen Terrace · Arrive 6:42 PM" to "Evergreen Terrace · Llegada 6:42 p. m.",
+        "48 MB of 120 MB" to "48 MB de 120 MB",
+        "Shizuku is ready" to "Shizuku está listo",
+        "Accessibility window, partial touch region, Expressive style" to "Ventana de accesibilidad, zona táctil parcial, estilo Expressive",
         "Mirror" to "Espejo",
         "Ring light" to "Aro de luz",
         "Ring light on" to "Aro de luz encendido",

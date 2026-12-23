@@ -6,6 +6,13 @@ package dev.jotnar.materialisland.i18n
  */
 internal object PtBr {
     val exact: Map<String, String> = hashMapOf(
+        "now" to "agora",
+        "FAST" to "RÁPIDO",
+        "350 m · Turn right" to "350 m · Vire à direita",
+        "Evergreen Terrace · Arrive 6:42 PM" to "Evergreen Terrace · Chegada 18:42",
+        "48 MB of 120 MB" to "48 MB de 120 MB",
+        "Shizuku is ready" to "O Shizuku está pronto",
+        "Accessibility window, partial touch region, Expressive style" to "Janela de acessibilidade, área de toque parcial, estilo Expressive",
         "Mirror" to "Espelho",
         "Ring light" to "Anel de luz",
         "Ring light on" to "Anel de luz ligado",

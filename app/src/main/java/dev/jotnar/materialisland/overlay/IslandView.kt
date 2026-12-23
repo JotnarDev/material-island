@@ -60,6 +60,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import dev.jotnar.materialisland.i18n.Text
+import dev.jotnar.materialisland.i18n.tr
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -1799,7 +1800,7 @@ private fun NotificationBody(item: IslandItem, p: IslandPalette, ui: IslandUi, c
             Modifier.weight(1f).heightIn(min = Sp.avatar).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             verticalArrangement = Arrangement.Center,
         ) {
-            Caption(listOfNotNull(item.appLabel, "now").joinToString(" · "), p.variant)
+            Caption(listOfNotNull(item.appLabel, tr("now")).joinToString(" · "), p.variant)
             Spacer(Modifier.height(Sp.lines))
             Text(
                 item.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
