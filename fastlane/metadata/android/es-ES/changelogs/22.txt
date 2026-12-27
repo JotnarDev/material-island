@@ -1,0 +1,4 @@
+- Con Skald: logo del artista, me gusta y abrir en Skald.
+- Las Live Updates de Android 16 muestran sus tramos e hitos.
+- Vibraciones distintas para llamadas, mensajes y temporizadores.
+- Arreglo del reproductor a toda carátula y traducciones que faltaban.

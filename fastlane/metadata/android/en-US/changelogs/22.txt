@@ -1,0 +1,4 @@
+- With Skald: artist logo, favourite button and Open in Skald.
+- Android 16 Live Updates show their segments and milestones.
+- Different vibrations for calls, messages and timers.
+- Full-art player fix and missing translations.
