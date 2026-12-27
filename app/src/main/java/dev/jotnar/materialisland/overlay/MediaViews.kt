@@ -209,7 +209,10 @@ internal fun MediaCard(item: IslandItem, p: IslandPalette, s: IslandSettings, cb
  * desenfoca la misma carátula (efecto de cristal), para separar los controles de la imagen.
  */
 @Composable
-internal fun MediaFull(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSettings, cb: IslandCallbacks) {
+internal fun MediaFull(
+    item: IslandItem, p: IslandPalette, d: Dims, s: IslandSettings, cb: IslandCallbacks,
+    footer: (@Composable () -> Unit)? = null,
+) {
     val m = item.media ?: return
     val pos = rememberMediaPos(m)
     val art = m.art
@@ -257,7 +260,7 @@ internal fun MediaFull(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSet
         Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .onSizeChanged { panelH = it.height }
-                .padding(start = Sp.edge + 4.dp, end = Sp.edge + 4.dp, top = Sp.edge, bottom = Sp.edge + 4.dp),
+                .padding(start = Sp.edge + 4.dp, end = Sp.edge + 4.dp, top = Sp.edge, bottom = if (footer == null) Sp.edge + 4.dp else 0.dp),
         ) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -280,6 +283,10 @@ internal fun MediaFull(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSet
                     playContainer = Color.White, playContent = Color.Black.copy(alpha = 0.85f),
                     sideContainer = Color.White.copy(alpha = 0.16f),
                 )
+                if (footer != null) {
+                    Spacer(Modifier.height(Sp.group))
+                    footer()
+                }
             }
         }
         // Ícono de la app arriba a la izquierda, sobre una pastilla translúcida.

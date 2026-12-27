@@ -104,7 +104,8 @@ internal fun Card(
                 },
                 label = "mediaLevel",
             ) { full ->
-                if (full) MediaFull(item, p, d, s, cb) else MediaCard(item, p, s, cb)
+                if (full) MediaFull(item, p, d, s, cb, footer = pageDots(item, p.copy(accent = Color.White, track = Color.White.copy(alpha = 0.3f)), ui))
+                else MediaCard(item, p, s, cb)
             }
             else -> {
                 CardHeader(item, p, d)
@@ -119,9 +120,14 @@ internal fun Card(
                 }
             }
         }
-        if (ui.pageCount >= 2 && item.kind.persistent && ui.pageIndex >= 0) PageDots(ui.pageCount, ui.pageIndex, p)
+        // En la música a toda carátula los puntos van dentro, sobre la portada: debajo la cortarían.
+        if (!(item.kind == Kind.MEDIA && ui.full)) pageDots(item, p, ui)?.invoke()
     }
 }
+
+/** Los puntos de página de esta tarjeta, o null si no hay otra actividad a la que pasar. */
+private fun pageDots(item: IslandItem, p: IslandPalette, ui: IslandUi): (@Composable () -> Unit)? =
+    if (ui.pageCount >= 2 && item.kind.persistent && ui.pageIndex >= 0) ({ PageDots(ui.pageCount, ui.pageIndex, p) }) else null
 
 /** Puntos de página: cuántas actividades hay y en cuál estás. Deslizar de lado pasa a la siguiente. */
 @Composable
