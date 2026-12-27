@@ -6,6 +6,7 @@ package dev.jotnar.materialisland.i18n
  */
 internal object PtBr {
     val exact: Map<String, String> = hashMapOf(
+        "Open in Skald" to "Abrir no Skald",
         "Live update" to "Atividade ao vivo",
         "Flight to Lima" to "Voo para Lima",
         "Boarding at gate B12" to "Embarque no portão B12",

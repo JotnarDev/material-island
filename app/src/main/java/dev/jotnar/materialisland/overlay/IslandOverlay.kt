@@ -650,6 +650,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
                 MediaCmd.PLAY_PAUSE -> Demo.toggleDemoMedia()
                 MediaCmd.NEXT -> Demo.stepDemoMedia(1)
                 MediaCmd.PREV -> Demo.stepDemoMedia(-1)
+                MediaCmd.LIKE -> Unit
             }
             return
         }
@@ -658,6 +659,7 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
             MediaCmd.NEXT -> c.skipToNext()
             // Como en los reproductores: pasados unos segundos vuelve al principio; si acaba de empezar, va a la anterior.
             MediaCmd.PREV -> if (m.currentPosition() > RESTART_MS) c.seekTo(0) else c.skipToPrevious()
+            MediaCmd.LIKE -> c.sendCustomAction(dev.jotnar.materialisland.core.Skald.LIKE, android.os.Bundle())
         }
     }
 

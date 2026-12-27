@@ -591,6 +591,7 @@ fun IslandPreview(
                         MediaCmd.PLAY_PAUSE -> if (item.media.playing) c.pause() else c.play()
                         MediaCmd.NEXT -> c.skipToNext()
                         MediaCmd.PREV -> c.skipToPrevious()
+                        MediaCmd.LIKE -> c.sendCustomAction(dev.jotnar.materialisland.core.Skald.LIKE, android.os.Bundle())
                     }
                 }
                 override fun onSecondaryTap() = IslandStore.cycle()

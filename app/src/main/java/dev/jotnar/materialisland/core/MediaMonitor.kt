@@ -28,6 +28,7 @@ class MediaMonitor(private val ctx: Context, private val listener: ComponentName
     private var lastArt: Bitmap? = null
     private var lastArtColor: Int? = null
     private val pausedSince = HashMap<String, Long>()
+    private val skald = Skald(ctx, handler) { publish() }
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list ->
         attach(list.orEmpty())
@@ -53,6 +54,7 @@ class MediaMonitor(private val ctx: Context, private val listener: ComponentName
         callbacks.forEach { (c, cb) -> c.unregisterCallback(cb) }
         callbacks.clear()
         handler.removeCallbacksAndMessages(null)
+        skald.close()
         IslandStore.remove(ID)
     }
 
@@ -118,6 +120,7 @@ class MediaMonitor(private val ctx: Context, private val listener: ComponentName
         val color = artColor(art)
         val playing = isPlaying(chosen)
         val label = NotificationParser.appLabel(ctx, chosen.packageName)
+        val isSkald = chosen.packageName == Skald.PACKAGE
 
         IslandStore.upsert(
             IslandItem(
@@ -132,6 +135,8 @@ class MediaMonitor(private val ctx: Context, private val listener: ComponentName
                     positionUpdatedAt = st?.lastPositionUpdateTime?.takeIf { it > 0 } ?: now,
                     speed = st?.playbackSpeed?.takeIf { it > 0f } ?: 1f,
                     playing = playing, controller = chosen,
+                    logo = if (isSkald) skald.logo(md) else null,
+                    like = if (isSkald) skald.like(st) else null,
                 ),
             ),
         )

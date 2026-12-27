@@ -115,7 +115,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 
 | Tipo | Compacta | Expandida |
 |---|---|---|
-| Música | Carátula con forma de galleta que gira + ecualizador | Carátula que cambia de forma al pausar, barra ondulada con arrastre, botón play que cambia de forma |
+| Música | Carátula con forma de galleta que gira + ecualizador | Carátula que cambia de forma al pausar, barra ondulada con arrastre, botón play que cambia de forma. Con [Skald](https://github.com/JotnarDev/skald): logo del artista, me gusta y abrir en Skald |
 | Llamadas | Icono verde que late + "Entrante" o cronómetro | Contestar / rechazar / colgar al estilo del marcador del Pixel |
 | Temporizadores | Cuenta atrás en vivo | Número grande + acciones del Reloj |
 | Navegación | Flecha de giro + distancia | Instrucción, llegada, salir |

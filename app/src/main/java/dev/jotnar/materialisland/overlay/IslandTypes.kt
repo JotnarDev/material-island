@@ -22,7 +22,7 @@ enum class Mode { HIDDEN, REST, COMPACT, WIDE, PEEK, EXPANDED }
 
 enum class Swipe { UP, DOWN, LEFT, RIGHT }
 
-enum class MediaCmd { PLAY_PAUSE, NEXT, PREV }
+enum class MediaCmd { PLAY_PAUSE, NEXT, PREV, LIKE }
 
 data class IslandUi(
     val state: IslandState,

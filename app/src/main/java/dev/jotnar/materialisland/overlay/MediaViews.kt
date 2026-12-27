@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -48,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.jotnar.materialisland.core.Skald
 import dev.jotnar.materialisland.data.IslandSettings
 import dev.jotnar.materialisland.model.IslandItem
 import kotlinx.coroutines.delay
@@ -88,12 +91,14 @@ private fun PlayPauseButton(playing: Boolean, container: Color, content: Color, 
 
 @Composable
 private fun MediaControls(
-    item: IslandItem, playing: Boolean, cb: IslandCallbacks,
+    item: IslandItem, p: IslandPalette, playing: Boolean, cb: IslandCallbacks,
     iconTint: Color, playContainer: Color, playContent: Color, sideContainer: Color?,
 ) {
+    // Con Skald la fila se abre hasta los bordes: abrir la app a un lado y «me gusta» al otro.
+    val skald = item.pkg == Skald.PACKAGE
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Sp.group * 2, Alignment.CenterHorizontally),
+        horizontalArrangement = if (skald) Arrangement.SpaceBetween else Arrangement.spacedBy(Sp.group * 2, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         @Composable
@@ -107,10 +112,43 @@ private fun MediaControls(
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, tint = iconTint, modifier = Modifier.size(26.dp)) }
         }
+        @Composable
+        fun Extra(desc: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+            val click by androidx.compose.runtime.rememberUpdatedState(onClick)
+            Box(
+                Modifier.size(Sp.avatar).clip(CircleShape)
+                    .then(if (sideContainer != null) Modifier.background(sideContainer) else Modifier)
+                    .a11yButton(desc) { click() }
+                    .pointerInput(Unit) { detectTapGestures { click() } },
+                contentAlignment = Alignment.Center,
+            ) { content() }
+        }
+        if (skald) Extra("Open in Skald", { cb.onOpen(item) }) { AppOrKindIcon(item, p, 30.dp) }
         Side(Icons.Rounded.SkipPrevious, "Previous", MediaCmd.PREV)
         PlayPauseButton(playing, playContainer, playContent, 52.dp) { cb.onMedia(item, MediaCmd.PLAY_PAUSE) }
         Side(Icons.Rounded.SkipNext, "Next", MediaCmd.NEXT)
+        if (skald) {
+            val like = item.media?.like
+            // Sin «me gusta» (pódcast, libro) queda el hueco: los demás botones no se mueven.
+            if (like == null) Spacer(Modifier.size(Sp.avatar))
+            else Extra(like.label, { cb.onMedia(item, MediaCmd.LIKE) }) {
+                Image(
+                    like.icon.asImageBitmap(), null, Modifier.size(26.dp),
+                    colorFilter = ColorFilter.tint(if (like.on && sideContainer == null) p.accent else iconTint),
+                )
+            }
+        }
     }
+}
+
+/** El artista bajo el título: su logo en blanco si lo hay, y si no el nombre. */
+@Composable
+private fun Artist(m: dev.jotnar.materialisland.model.MediaInfo, color: Color, logoHeight: Dp) {
+    val logo = m.logo
+    if (logo != null) Image(
+        logo.asImageBitmap(), m.artist, Modifier.height(logoHeight).widthIn(max = 180.dp),
+        contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, colorFilter = ColorFilter.tint(Color.White),
+    ) else Text(m.artist, style = MaterialTheme.typography.bodyMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Barra de progreso con los tiempos a los lados: 0:57 ~~~~~─── 3:35 */
@@ -151,7 +189,7 @@ internal fun MediaCard(item: IslandItem, p: IslandPalette, s: IslandSettings, cb
                     color = p.content, maxLines = 1, modifier = Modifier.basicMarquee(),
                 )
                 Spacer(Modifier.height(Sp.lines))
-                Text(m.artist, style = MaterialTheme.typography.bodyMedium, color = p.variant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Artist(m, p.variant, 20.dp)
             }
             Spacer(Modifier.width(Sp.group))
             Visualizer(m.playing, p.accent, height = 22.dp, bars = 5)
@@ -160,7 +198,7 @@ internal fun MediaCard(item: IslandItem, p: IslandPalette, s: IslandSettings, cb
         MediaProgress(item, pos, p.accent, p.track, p.variant, cb)
         Spacer(Modifier.height(Sp.edge))
         MediaControls(
-            item, m.playing, cb, iconTint = p.content,
+            item, p, m.playing, cb, iconTint = p.content,
             playContainer = p.accent, playContent = Color.Black.copy(alpha = 0.85f), sideContainer = null,
         )
     }
@@ -229,10 +267,7 @@ internal fun MediaFull(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSet
                             color = Color.White, maxLines = 1, modifier = Modifier.basicMarquee(),
                         )
                         Spacer(Modifier.height(Sp.lines))
-                        Text(
-                            m.artist, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.75f),
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
+                        Artist(m, Color.White.copy(alpha = 0.75f), 24.dp)
                     }
                     Spacer(Modifier.width(Sp.group))
                     Visualizer(m.playing, Color.White, height = 22.dp, bars = 5)
@@ -241,14 +276,15 @@ internal fun MediaFull(item: IslandItem, p: IslandPalette, d: Dims, s: IslandSet
                 MediaProgress(item, pos, Color.White, Color.White.copy(alpha = 0.3f), Color.White.copy(alpha = 0.75f), cb)
                 Spacer(Modifier.height(Sp.group))
                 MediaControls(
-                    item, m.playing, cb, iconTint = Color.White,
+                    item, p, m.playing, cb, iconTint = Color.White,
                     playContainer = Color.White, playContent = Color.Black.copy(alpha = 0.85f),
                     sideContainer = Color.White.copy(alpha = 0.16f),
                 )
             }
         }
         // Ícono de la app arriba a la izquierda, sobre una pastilla translúcida.
-        Box(
+        // Con Skald no: su icono ya es el botón de abrir de la fila de controles.
+        if (item.pkg != Skald.PACKAGE) Box(
             Modifier.align(Alignment.TopStart).padding(Sp.edge).clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.35f)).padding(4.dp),
         ) { AppOrKindIcon(item, p, 24.dp) }

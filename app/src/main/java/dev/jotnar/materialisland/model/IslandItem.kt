@@ -76,6 +76,10 @@ data class MediaInfo(
     val speed: Float,
     val playing: Boolean,
     val controller: MediaController?,
+    /** Logo del artista, si el reproductor lo entrega (Skald). Se dibuja en blanco en lugar del nombre. */
+    val logo: Bitmap? = null,
+    /** El «me gusta» del reproductor (Skald). */
+    val like: MediaLike? = null,
 ) {
     fun currentPosition(now: Long = android.os.SystemClock.elapsedRealtime()): Long {
         if (!playing) return positionMs
@@ -83,6 +87,9 @@ data class MediaInfo(
         return if (durationMs > 0) p.coerceIn(0, durationMs) else p.coerceAtLeast(0)
     }
 }
+
+/** Botón de «me gusta»: el icono y el nombre los pone el reproductor y cambian al alternarlo. */
+data class MediaLike(val icon: Bitmap, val label: String, val on: Boolean)
 
 /**
  * Auriculares o cascos Bluetooth (Kind.BLUETOOTH). [level] es la batería que Android expone para

@@ -3,6 +3,7 @@ package dev.jotnar.materialisland.i18n
 /** Diccionario inglés → español. Generado a partir de los textos de la app; claves idénticas al código. */
 internal object Es {
     val exact: Map<String, String> = hashMapOf(
+        "Open in Skald" to "Abrir en Skald",
         "Live update" to "Actividad en vivo",
         "Flight to Lima" to "Vuelo a Lima",
         "Boarding at gate B12" to "Embarque en la puerta B12",

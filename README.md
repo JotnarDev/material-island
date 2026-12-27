@@ -126,7 +126,7 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 
 | Activity | Compact | Expanded |
 |---|---|---|
-| **Music** | Cookie-shaped album art that spins while playing, plus an equalizer | Art morphs to a square on pause, wavy seek bar you can drag, shape-shifting play button |
+| **Music** | Cookie-shaped album art that spins while playing, plus an equalizer | Art morphs to a square on pause, wavy seek bar you can drag, shape-shifting play button. With [Skald](https://github.com/JotnarDev/skald): the artist's logo, a favourite button and Open in Skald |
 | **Calls** | Pulsing green icon with "Incoming" or a live timer | Answer / decline / hang up, styled like the Pixel dialer |
 | **Timers** | Live countdown | Big digits plus the Clock app's own actions |
 | **Navigation** | Turn arrow and distance | Instruction, arrival time, exit |
