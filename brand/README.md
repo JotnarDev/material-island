@@ -54,7 +54,8 @@ its maximum.
 | `wordmark.svg` | Name alone, when the symbol is already nearby |
 | `app-icon.svg` / `-dark` / `-square` | Store and preview tiles (`-square` is full-bleed, for Google Play) |
 | `png/` | Ready-made PNG exports and banners (1280×640, also used as GitHub's social preview) |
-| `tools/` | `kit.py` regenerates every SVG and the Android drawables from the geometry |
+| `banner.webp`, `banner-es.webp` | Animated header of each README |
+| `tools/` | `kit.py` regenerates every SVG and the Android drawables from the geometry; `banner.py <chrome>` draws the README banners |
 | `concepts/` | The explored directions (round 1: Gota, Lente, Split Expressive; round 2: the drop inside the Cookie) |
 | `archive/split/` | The previous logo ("Split"), kept for reference |
 

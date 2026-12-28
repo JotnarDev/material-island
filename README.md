@@ -1,14 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-horizontal-color-dark.svg">
-    <img src="brand/lockup-horizontal-color.svg" height="84" alt="Material Island">
-  </picture>
-</p>
-
-<p align="center">
-  <b>A dynamic island for Android, built the Pixel way.</b><br>
-  Material You colour, Material 3 Expressive shapes and springs, wrapped around your camera hole.
-</p>
+<p align="center"><img src="brand/banner.webp" alt="Material Island — your camera hole, put to work: a phone where the island drops from the camera and shows music, calls, timers and more." width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/JotnarDev/material-island/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/JotnarDev/material-island?color=1A73E8"></a>
@@ -18,10 +8,7 @@
   <a href="https://github.com/JotnarDev/material-island/issues"><img alt="Issues" src="https://img.shields.io/github/issues/JotnarDev/material-island"></a>
   <img alt="Android 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-0B57D0"></a>
-</p>
-
-<p align="center">
-  <img src="docs/gifs/hero.gif" width="480" alt="Music card, an incoming call and the liquid drop animation on the island">
+  <a href="https://ko-fi.com/jotnardev"><img alt="Ko-fi" src="https://img.shields.io/badge/Support_me-Ko--fi-FF5A4F?logo=kofi&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -57,6 +44,10 @@ timers, navigation, downloads, charging, verification codes, unread chats, plus 
 - **You can check all of this.** The code is open: see [How it works](#how-it-works) and [`service/`](app/src/main/java/dev/jotnar/materialisland/service/).
 
 ## See it in motion
+
+<p align="center">
+  <img src="docs/gifs/hero.gif" width="480" alt="Music card, an incoming call and the liquid drop animation on the island">
+</p>
 
 <table>
   <tr>

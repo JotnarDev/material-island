@@ -1,14 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-horizontal-color-dark.svg">
-    <img src="brand/lockup-horizontal-color.svg" height="84" alt="Material Island">
-  </picture>
-</p>
-
-<p align="center">
-  <b>Isla dinámica para Android con el estilo del Pixel.</b><br>
-  Colores Material You y formas y muelles de Material 3 Expressive alrededor de la cámara.
-</p>
+<p align="center"><img src="brand/banner-es.webp" alt="Material Island — tu cámara, manos a la obra: un teléfono donde la isla cae de la cámara y muestra música, llamadas, temporizadores y más." width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/JotnarDev/material-island/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/JotnarDev/material-island?color=1A73E8"></a>
@@ -18,10 +8,7 @@
   <a href="https://github.com/JotnarDev/material-island/issues"><img alt="Issues" src="https://img.shields.io/github/issues/JotnarDev/material-island"></a>
   <img alt="Android 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white">
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/license-MIT-0B57D0"></a>
-</p>
-
-<p align="center">
-  <img src="docs/gifs/hero.gif" width="480" alt="Tarjeta de música, una llamada entrante y la animación de gota líquida en la isla">
+  <a href="https://ko-fi.com/jotnardev"><img alt="Ko-fi" src="https://img.shields.io/badge/Support_me-Ko--fi-FF5A4F?logo=kofi&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -57,6 +44,10 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 - **Puedes comprobarlo.** El código es abierto: mira las [notas técnicas](#notas-técnicas) y [`service/`](app/src/main/java/dev/jotnar/materialisland/service/).
 
 ## En movimiento
+
+<p align="center">
+  <img src="docs/gifs/hero.gif" width="480" alt="Tarjeta de música, una llamada entrante y la animación de gota líquida en la isla">
+</p>
 
 <table>
   <tr>
