@@ -441,6 +441,8 @@ internal object Es {
         "Search apps" to "Buscar apps",
         "Search for your city instead." to "Busca tu ciudad.",
         "Second activity next to the island; tap it to switch" to "Segunda actividad junto a la isla; tócala para cambiar",
+        "Away from the signal and battery icons" to "Lejos de los iconos de señal y batería",
+        "Secondary bubble on the left" to "Burbuja secundaria a la izquierda",
         "Secondary bubble" to "Burbuja secundaria",
         "Secondary bubble, system events, resting gestures" to "Burbuja secundaria, eventos del sistema, gestos en reposo",
         "Send" to "Enviar",

@@ -429,6 +429,7 @@ fun BehaviorScreen(onBack: () -> Unit) {
                 }
             },
             { SwitchRow("Secondary bubble", s.showSecondary, "Second activity next to the island; tap it to switch", Icons.Rounded.Circle) { v -> set { it.copy(showSecondary = v) } } },
+            { SwitchRow("Secondary bubble on the left", s.secondaryOnLeft, "Away from the signal and battery icons", Icons.Rounded.SwapHoriz) { v -> set { it.copy(secondaryOnLeft = v) } } },
         )
         GroupTitle("Hide")
         Group(

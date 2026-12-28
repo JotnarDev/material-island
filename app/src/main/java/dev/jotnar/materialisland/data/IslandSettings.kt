@@ -237,6 +237,8 @@ data class IslandSettings(
     val unreadBubbles: Boolean = true,
     val maxBubbles: Int = 3,
     val showSecondary: Boolean = true,
+    /** La burbuja secundaria a la izquierda: el lado derecho choca con la señal y la batería. */
+    val secondaryOnLeft: Boolean = false,
     val haptics: Boolean = true,
     /** Muestra el contorno de la isla en reposo para calibrar con la cámara. */
     val calibration: Boolean = false,

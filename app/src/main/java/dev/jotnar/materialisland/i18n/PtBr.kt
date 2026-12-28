@@ -444,6 +444,8 @@ internal object PtBr {
         "Search apps" to "Pesquisar apps",
         "Search for your city instead." to "Pesquise sua cidade.",
         "Second activity next to the island; tap it to switch" to "Segunda atividade ao lado da ilha; toque para trocar",
+        "Away from the signal and battery icons" to "Longe dos ícones de sinal e bateria",
+        "Secondary bubble on the left" to "Balão secundário à esquerda",
         "Secondary bubble" to "Bolha secundária",
         "Secondary bubble, system events, resting gestures" to "Bolha secundária, eventos do sistema, gestos em repouso",
         "Send" to "Enviar",

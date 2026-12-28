@@ -149,7 +149,7 @@ And also:
 - **English, Spanish and Brazilian Portuguese.** Follows the phone's language, or pick it for the app alone in Android's settings.
 - **Setup guide.** A short wizard on first launch walks you through each permission.
 - **Island first.** Turns off the system's pop-up notifications so the island is the only alert surface. They come back by themselves if the island stops.
-- A **second activity** sits next to the island as a small bubble. Tap it to swap. With the card open, **swipe sideways** to go through all of them; page dots show where you are.
+- A **second activity** sits next to the island as a small bubble. Tap it to swap, or move it to the left in settings. With the card open, **swipe sideways** to go through all of them; page dots show where you are.
 - **Music gestures** on the small island: swipe right for the next song, left to restart it or go back, up to pause or play.
 - **Configurable gestures** on the island (tap, hold, swipe in every direction) and on the resting camera (flashlight, screenshot, quick settings…).
 - **Mirror with a ring light.** An optional shortcut opens the front camera in a card that grows out of the camera. The ring light turns its border warm white and the screen to full brightness for low light. Nothing is recorded or saved.

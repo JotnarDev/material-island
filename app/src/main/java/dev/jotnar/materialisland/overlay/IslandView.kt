@@ -534,7 +534,10 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
             if (main != null) {
                 val x = (cx - main.width / 2).coerceIn(0, (constraints.maxWidth - main.width).coerceAtLeast(0))
                 main.place(x, topPx)
-                sat?.place(x + main.width + gapPx, topPx + (pillH.roundToPx() - sat.height) / 2)
+                // La burbuja secundaria va a un lado de la isla; lo de ese lado se corre para dejarle sitio.
+                val satW = if (sat != null && sat.width > 0) sat.width + gapPx else 0
+                val satX = if (s.secondaryOnLeft) x - gapPx - (sat?.width ?: 0) else x + main.width + gapPx
+                sat?.place(satX, topPx + (pillH.roundToPx() - sat.height) / 2)
                 // Burbujas a la izquierda y At a glance a la derecha, centrados con la cámara.
                 // Morph: junto a la isla. Gota: siempre junto a la cámara (la píldora cae debajo, ellos no se mueven).
                 // k: 0 = en su sitio, 1 = guardados dentro de la cámara (solo en el estilo gota).
@@ -546,13 +549,14 @@ private fun IslandBody(ui: IslandUi, geo: IslandGeometry, s: IslandSettings, cb:
                     pl.place((px + (stowX - px) * k).roundToInt(), py)
                 }
                 if (bub != null && bub.width > 0) {
-                    val bx = (if (drop) cx - camR else x) - gapPx - bub.width
+                    val shift = if (!drop && s.secondaryOnLeft) satW else 0
+                    val bx = (if (drop) cx - camR else x - shift) - gapPx - bub.width
                     placeSide(bub, bx, cx - bub.width)
                 }
                 if (gl != null && gl.width > 0) {
-                    val satW = if (!drop && sat != null && sat.width > 0) sat.width + gapPx else 0
+                    val shift = if (!drop && !s.secondaryOnLeft) satW else 0
                     // Se descuenta el margen táctil para que el icono visible quede donde estaba.
-                    val gx = (if (drop) cx + camR else x + main.width + satW) + gapPx - GLANCE_TOUCH_PAD.roundToPx()
+                    val gx = (if (drop) cx + camR else x + main.width + shift) + gapPx - GLANCE_TOUCH_PAD.roundToPx()
                     placeSide(gl, gx, cx)
                 }
             }

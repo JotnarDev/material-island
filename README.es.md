@@ -132,7 +132,7 @@ clima, marcadores y bolsa. Funciona en cualquier Android 12 o superior, también
 | Linterna | Píldora ámbar con un medidor de brillo; desliza de lado para cambiarlo (teléfonos con flash regulable, como los Pixel) | Brillo y botón Apagar |
 | Sistema | Batería baja, modo de sonido, avión, auriculares con cable | — |
 
-Además: burbujas de mensajes sin leer a la izquierda de la isla (tocar = leer/responder en la isla, mantener = abrir la app), segunda actividad como burbuja al lado (tócala para cambiar; con la tarjeta abierta, desliza de lado para recorrerlas todas, con puntos de página), gestos de música en la isla pequeña (derecha = siguiente, izquierda = principio o anterior, arriba = pausa), gestos configurables,
+Además: burbujas de mensajes sin leer a la izquierda de la isla (tocar = leer/responder en la isla, mantener = abrir la app), segunda actividad como burbuja al lado (tócala para cambiar, o pásala a la izquierda en ajustes; con la tarjeta abierta, desliza de lado para recorrerlas todas, con puntos de página), gestos de música en la isla pequeña (derecha = siguiente, izquierda = principio o anterior, arriba = pausa), gestos configurables,
 gestos sobre la cámara en reposo (linterna, captura, espejo con aro de luz…), se oculta en horizontal / pantalla completa,
 reglas por app (siempre, solo desbloqueado, solo con auriculares, sin contenido al bloquear o nunca), tiene un informe de errores para tus issues (**About → Copiar informe**, sin contenido de mensajes), funciona con TalkBack, respeta No molestar y vibra con las primitivas hápticas del Pixel, con un patrón distinto para llamadas entrantes, mensajes y temporizadores.
 
