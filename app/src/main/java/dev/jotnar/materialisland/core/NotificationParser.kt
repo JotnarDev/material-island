@@ -59,6 +59,11 @@ object NotificationParser {
         Regex("(?<![\\d$€£.,:/])(\\d{4,8})(?![\\d%:/])"),
     )
 
+    /** Palabras justo antes de un número que dicen que no es un código (pedido, tarjeta, cuenta, referencia…). */
+    private val OTP_NOT_A_CODE = Regex(
+        "(?i)(?:\\b(?:order|pedido|orden|card|tarjeta|cart[aã]o|ending in|termina(?:da)? en|account|cuenta|conta|ref\\.?|tracking|invoice|factura|n[oº°]\\.?)|#)\\s*\\S{0,3}\\s*$",
+    )
+
     private val iconCache = HashMap<String, Bitmap>()
     private val labelCache = HashMap<String, String>()
 
@@ -74,15 +79,28 @@ object NotificationParser {
     }
 
     fun extractOtp(text: String): String? {
-        if (!OTP_TRIGGER.containsMatchIn(text)) return null
-        for (re in OTP_CODE) {
-            val m = re.find(text) ?: continue
-            val code = m.groupValues[1].replace(" ", "").replace("-", "")
-            // Evita años y cantidades típicas.
-            if (code.length == 4 && code.toIntOrNull() in 1900..2100) continue
-            return code
+        val triggers = OTP_TRIGGER.findAll(text).map { it.range }.toList()
+        if (triggers.isEmpty()) return null
+        // Todos los números candidatos; gana el más cercano a la palabra clave ("code", "código"…), no el primero:
+        // en "Card 4455, your code is 839201" el código es 839201.
+        val candidates = OTP_CODE.flatMapIndexed { order, re ->
+            re.findAll(text).mapNotNull { m ->
+                val g = m.groups[1] ?: return@mapNotNull null
+                val code = g.value.replace(" ", "").replace("-", "")
+                // Evita años y números que nombran otra cosa (pedido, tarjeta, cuenta…).
+                if (code.length == 4 && code.toIntOrNull() in 1900..2100) return@mapNotNull null
+                if (OTP_NOT_A_CODE.containsMatchIn(text.substring(maxOf(0, g.range.first - 14), g.range.first))) return@mapNotNull null
+                val dist = triggers.minOf { t ->
+                    when {
+                        g.range.first > t.last -> g.range.first - t.last
+                        t.first > g.range.last -> t.first - g.range.last
+                        else -> 0
+                    }
+                }
+                Triple(code, dist, order)
+            }.toList()
         }
-        return null
+        return candidates.minWithOrNull(compareBy({ it.second }, { it.third }))?.first
     }
 
     private val ALWAYS_ON_LOCK_SCREEN = setOf(Kind.CALL, Kind.NAVIGATION, Kind.TIMER, Kind.RECORDING)
@@ -430,8 +448,15 @@ object NotificationParser {
     private fun styleFor(title: String): ActionStyle {
         val t = title.lowercase()
         return when {
-            listOf("answer", "accept", "contestar", "responder llamada", "aceptar").any { it in t } -> ActionStyle.POSITIVE
-            listOf("decline", "reject", "hang up", "end call", "rechazar", "colgar", "finalizar").any { it in t } -> ActionStyle.NEGATIVE
+            // Inglés, español, portugués, alemán, francés e italiano (apps de llamadas sin CallStyle).
+            listOf(
+                "answer", "accept", "contestar", "responder llamada", "aceptar", "atender", "aceitar",
+                "annehmen", "répondre", "repondre", "accepter", "rispondi", "accetta",
+            ).any { it in t } -> ActionStyle.POSITIVE
+            listOf(
+                "decline", "reject", "hang up", "end call", "rechazar", "colgar", "finalizar", "recusar", "desligar",
+                "encerrar", "ablehnen", "auflegen", "beenden", "refuser", "raccrocher", "rifiuta", "riaggancia", "termina",
+            ).any { it in t } -> ActionStyle.NEGATIVE
             else -> ActionStyle.NORMAL
         }
     }

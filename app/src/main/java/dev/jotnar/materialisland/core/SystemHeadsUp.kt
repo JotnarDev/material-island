@@ -21,10 +21,26 @@ object SystemHeadsUp {
 
     fun isEnabled(ctx: Context) = Settings.Global.getInt(ctx.contentResolver, KEY, 1) == 1
 
-    /** Devuelve false si no hay permiso. */
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("headsup", Context.MODE_PRIVATE)
+
+    /** Devuelve false si no hay permiso. Recuerda si los apagamos nosotros, para poder devolverlos. */
     fun setEnabled(ctx: Context, enabled: Boolean): Boolean {
         if (!canWrite(ctx)) return false
-        return runCatching { Settings.Global.putInt(ctx.contentResolver, KEY, if (enabled) 1 else 0) }.getOrDefault(false)
+        val ok = runCatching { Settings.Global.putInt(ctx.contentResolver, KEY, if (enabled) 1 else 0) }.getOrDefault(false)
+        if (ok) prefs(ctx).edit().putBoolean("offByUs", !enabled).apply()
+        return ok
+    }
+
+    /**
+     * Si la isla no está funcionando pero los emergentes siguen apagados por nosotros (la app se forzó a
+     * detener, o el servicio murió sin llegar a onDestroy), los vuelve a encender. Se llama al arrancar el
+     * proceso y al abrir la app; si el servicio está activo, él mismo los vuelve a apagar.
+     */
+    fun restoreIfOrphaned(ctx: Context, serviceRunning: Boolean) {
+        if (serviceRunning || isEnabled(ctx)) return
+        val ours = prefs(ctx).getBoolean("offByUs", false) ||
+            dev.jotnar.materialisland.data.SettingsStore.current.islandIsPrimary
+        if (ours) setEnabled(ctx, true)
     }
 
     /** Notificación de prioridad alta: sale emergente si el sistema tiene los heads-up activos. */

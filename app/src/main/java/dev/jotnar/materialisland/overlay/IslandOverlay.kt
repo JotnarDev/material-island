@@ -450,9 +450,11 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
     override fun onOpen(item: IslandItem) = openApp(item)
 
     override fun onClose() {
-        val transient = IslandStore.state.value.transient
+        val st = IslandStore.state.value
+        val transient = st.transient
         collapse()
-        if (transient != null) IslandStore.dismissTransient(transient.id)
+        // Solo descarta el aviso si era lo que se veía (una llamada sonando lo tapa y no debe borrarlo).
+        if (transient != null && st.primary?.id == transient.id) IslandStore.dismissTransient(transient.id)
     }
 
     override fun onNextActivity() {

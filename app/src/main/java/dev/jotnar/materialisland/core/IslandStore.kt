@@ -21,8 +21,14 @@ data class IslandState(
     /** Aviso transitorio que se muestra encima de todo, o null. */
     val transient: IslandItem? = null,
 ) {
-    val primary: IslandItem? get() = transient ?: live.firstOrNull()
-    val secondary: IslandItem? get() = if (transient != null) null else live.getOrNull(1)
+    /** Una llamada sonando gana siempre: ni un aviso ni una respuesta a medias la tapan. */
+    private val ringing: IslandItem? get() = live.firstOrNull { it.kind == dev.jotnar.materialisland.model.Kind.CALL && it.incoming }
+    val primary: IslandItem? get() = ringing ?: transient ?: live.firstOrNull()
+    val secondary: IslandItem? get() {
+        if (transient != null) return null
+        val r = ringing ?: return live.getOrNull(1)
+        return live.firstOrNull { it.id != r.id }
+    }
 }
 
 /**

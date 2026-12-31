@@ -139,7 +139,7 @@ And also:
 - **Three open styles.** *Morph* stretches the camera hole into a pill, *Liquid drop* drips the island out of the camera, and *Liquid bar* covers the status bar edge to edge with a Pixel-style clock, battery, signal and the items you pick (network speed, temperature, RAM…), then shrinks into the camera when something happens.
 - **English, Spanish and Brazilian Portuguese.** Follows the phone's language, or pick it for the app alone in Android's settings.
 - **Setup guide.** A short wizard on first launch walks you through each permission.
-- **Island first.** Turns off the system's pop-up notifications so the island is the only alert surface. They come back by themselves if the island stops.
+- **Island first.** Turns off the system's pop-up notifications so the island is the only alert surface. They come back if the island stops, or when you open the app while the island is off. Turn it off before uninstalling.
 - A **second activity** sits next to the island as a small bubble. Tap it to swap, or move it to the left in settings. With the card open, **swipe sideways** to go through all of them; page dots show where you are.
 - **Music gestures** on the small island: swipe right for the next song, left to restart it or go back, up to pause or play.
 - **Configurable gestures** on the island (tap, hold, swipe in every direction) and on the resting camera (flashlight, screenshot, quick settings…).

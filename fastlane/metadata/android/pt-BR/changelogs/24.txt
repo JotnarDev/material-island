@@ -1,0 +1,4 @@
+- A ilha primeiro: os pop-ups do sistema voltam ao abrir o app se a ilha não estiver funcionando (por exemplo, após forçar a parada).
+- Uma chamada recebida sempre ocupa a ilha, mesmo enquanto você digita uma resposta ou chegam várias mensagens.
+- Códigos de verificação: escolhe o número junto de "código", não o primeiro, e ignora números de pedido e de cartão.
+- Chamadas de mais apps reconhecidas em português, alemão, francês e italiano.

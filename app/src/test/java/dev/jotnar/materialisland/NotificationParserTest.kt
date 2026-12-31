@@ -85,4 +85,18 @@ class NotificationParserTest {
         val summary = notification("Alex", "Hi", message) { setGroup("g"); setGroupSummary(true) }
         assertEquals(NotificationParser.Result.Ignore, parse(summary))
     }
+
+    @Test fun otpPicksTheNumberNextToTheKeyword() {
+        assertEquals("839201", NotificationParser.extractOtp("Card 4455, your code is 839201"))
+        assertEquals("482913", NotificationParser.extractOtp("Your verification code is 482913"))
+        assertEquals("482913", NotificationParser.extractOtp("482913 is your Google verification code"))
+        assertEquals("123456", NotificationParser.extractOtp("Tu código de acceso es 123 456. No lo compartas."))
+        assertEquals("7731", NotificationParser.extractOtp("Use 7731 as your login PIN"))
+    }
+
+    @Test fun otpIgnoresOrderAndCardNumbers() {
+        assertEquals(null, NotificationParser.extractOtp("Order 48213 shipped. Discount code SAVE10"))
+        assertEquals(null, NotificationParser.extractOtp("Pedido #55102 en camino. Usa el código VERANO"))
+        assertEquals(null, NotificationParser.extractOtp("Your code expires in 2026"))
+    }
 }

@@ -527,7 +527,7 @@ internal object PtBr {
         "Turn Pixel At a glance on or off" to "Ligar ou desligar o At a glance do Pixel",
         "Turn an app off so it never shows up in the island" to "Desligue um app para ele nunca aparecer na ilha",
         "Turn on" to "Ativar",
-        "Turns off the system's pop-up notifications. They stay in the status bar and the shade. If the island stops, they come back on their own." to "Desliga as notificações pop-up do sistema. Elas continuam na barra de status e na aba de notificações. Se a ilha parar, elas voltam sozinhas.",
+        "Turns off the system's pop-up notifications. They stay in the status bar and the shade. If the island stops, or you open the app while it's off, they come back. Turn this off before uninstalling." to "Desliga as notificações pop-up do sistema. Elas continuam na barra de status e na aba de notificações. Se a ilha parar, ou se você abrir o app enquanto ela estiver desligada, elas voltam. Desative antes de desinstalar.",
         "USB cable" to "Cabo USB",
         "Uber, DiDi, Rappi, DoorDash and more: arrival time and progress" to "Uber, DiDi, Rappi, DoorDash e mais: horário de chegada e progresso",
         "Unblock" to "Desbloquear",

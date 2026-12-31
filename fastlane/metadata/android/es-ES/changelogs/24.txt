@@ -1,0 +1,4 @@
+- La isla primero: los emergentes del sistema vuelven al abrir la app si la isla no está funcionando (por ejemplo, tras forzar la detención).
+- Una llamada entrante siempre ocupa la isla, aunque estés escribiendo una respuesta o lleguen varios mensajes.
+- Códigos de verificación: elige el número junto a "código", no el primero, y descarta números de pedido y de tarjeta.
+- Llamadas de más apps reconocidas en portugués, alemán, francés e italiano.

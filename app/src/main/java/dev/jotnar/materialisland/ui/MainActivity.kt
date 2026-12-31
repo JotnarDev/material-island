@@ -105,6 +105,14 @@ class MainActivity : ComponentActivity() {
         dev.jotnar.materialisland.i18n.Tr.update(resources.configuration)
         setContent { AppTheme { App() } }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // "La isla primero" sin isla: no dejes el teléfono sin emergentes (p. ej. tras forzar la detención).
+        dev.jotnar.materialisland.core.SystemHeadsUp.restoreIfOrphaned(
+            this, dev.jotnar.materialisland.service.IslandAccessibilityService.running.value,
+        )
+    }
 }
 
 @Composable

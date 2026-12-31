@@ -1,0 +1,4 @@
+- Island first: system pop-ups come back when you open the app if the island isn't running (for example after a force stop).
+- An incoming call now always takes over the island, even while you type a reply or several messages arrive.
+- Verification codes: picks the number next to "code", not the first one, and skips order and card numbers.
+- Calls from more apps recognized in Portuguese, German, French and Italian.

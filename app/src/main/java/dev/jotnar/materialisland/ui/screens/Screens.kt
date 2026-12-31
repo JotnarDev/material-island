@@ -402,7 +402,7 @@ fun BehaviorScreen(onBack: () -> Unit) {
             {
                 SwitchRow(
                     "Island first", s.islandIsPrimary && canWrite,
-                    if (canWrite) "Turns off the system's pop-up notifications. They stay in the status bar and the shade. If the island stops, they come back on their own."
+                    if (canWrite) "Turns off the system's pop-up notifications. They stay in the status bar and the shade. If the island stops, or you open the app while it's off, they come back. Turn this off before uninstalling."
                     else "Needs a permission that Shizuku or ADB can grant (see below)",
                     Icons.Rounded.Star,
                 ) { v -> if (canWrite) set { it.copy(islandIsPrimary = v) } }

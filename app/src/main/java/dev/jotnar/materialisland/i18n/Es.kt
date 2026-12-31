@@ -524,7 +524,7 @@ internal object Es {
         "Turn Pixel At a glance on or off" to "Encender o apagar el At a glance del Pixel",
         "Turn an app off so it never shows up in the island" to "Apaga una app para que nunca salga en la isla",
         "Turn on" to "Activar",
-        "Turns off the system's pop-up notifications. They stay in the status bar and the shade. If the island stops, they come back on their own." to "Apaga las notificaciones emergentes del sistema. Siguen en la barra de estado y en el panel. Si la isla se detiene, vuelven solas.",
+        "Turns off the system's pop-up notifications. They stay in the status bar and the shade. If the island stops, or you open the app while it's off, they come back. Turn this off before uninstalling." to "Apaga las notificaciones emergentes del sistema. Siguen en la barra de estado y en el panel. Si la isla se detiene, o abres la app mientras está apagada, vuelven. Desactívalo antes de desinstalar.",
         "USB cable" to "Cable USB",
         "Uber, DiDi, Rappi, DoorDash and more: arrival time and progress" to "Uber, DiDi, Rappi, DoorDash y más: hora de llegada y progreso",
         "Unblock" to "Desbloquear",
