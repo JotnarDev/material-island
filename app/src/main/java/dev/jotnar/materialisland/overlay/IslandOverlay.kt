@@ -210,8 +210,14 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
                 val id = state.primary?.id
                 val present = (state.live + listOfNotNull(state.transient)).map { it.id }.toSet()
                 cues.next(state.primary, present)?.let { Haptics.announce(it) }
-                if (expandedId.value != null && expandedId.value != id) collapse(silent = true)
+                // La tarjeta de una llamada sonando no se pliega porque llegue otra cosa: la orden de abrirla
+                // puede llegar antes de que el estado la tenga como principal (varios avisos y una llamada a la vez).
+                val open = expandedId.value
+                if (open != null && open != id && !isRinging(IslandStore.get(open))) collapse(silent = true)
                 if (replyingId.value != null && replyingId.value != id) endReply()
+                // Y si la llamada pasa a ser la principal sin estar abierta, se abre con sus botones.
+                val p = state.primary
+                if (p != null && isRinging(p) && p.autoExpand && expandedId.value != p.id) expand(p.id)
             }
         }
         // La ventana solo es táctil cuando hay algo que tocar.
@@ -391,14 +397,16 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         // Con lector de pantalla no se cierra sola: se cierra con la acción «Close» o tocando fuera.
         if (screenReader.value) return
         val secs = SettingsStore.current.autoCollapseSeconds
-        val item = ui.value.state.primary
+        // Lo que está abierto, no lo que el estado (quizá aún sin actualizar) cree que es principal.
+        val item = expandedId.value?.let { IslandStore.get(it) } ?: ui.value.state.primary
         // Las llamadas entrantes no se cierran solas.
-        if (secs <= 0 || (item?.kind == Kind.CALL && item.incoming && expandedId.value != GLANCE_ID)) return
+        if (secs <= 0 || (isRinging(item) && expandedId.value != GLANCE_ID)) return
         // At a glance se lee con calma: al menos 15 s desde el último gesto.
         val wait = if (expandedId.value == GLANCE_ID) maxOf(secs, 15) else secs
         collapseJob = scope.launch {
             delay(readingTime(wait * 1000L, 0L))
-            if (replyingId.value == null) collapse()
+            val open = expandedId.value?.let { IslandStore.get(it) }
+            if (replyingId.value == null && (expandedId.value == GLANCE_ID || !isRinging(open))) collapse()
         }
     }
 
@@ -406,6 +414,8 @@ class IslandOverlay(private val service: IslandAccessibilityService) : IslandCal
         if (replyingId.value != null) return
         if (expandedId.value != null) collapse()
     }
+
+    private fun isRinging(item: IslandItem?) = item?.kind == Kind.CALL && item.incoming
 
     private fun endReply() {
         if (replyingId.value == null) return
