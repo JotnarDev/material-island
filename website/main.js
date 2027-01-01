@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s);
 /* ---------- copy ---------- */
 const ES = {
   'skip':'Saltar al contenido','nav.activities':'Actividades','nav.styles':'Aperturas','nav.privacy':'Privacidad','nav.install':'Instalar',
-  'cta.download':'Descargar','cta.apk':'Descargar el APK','cta.obtainium':'Instalar con Obtainium','cta.guide':'Guía completa',
+  'cta.download':'Descargar','cta.apk':'Descargar el APK','cta.obtainium':'Instalar con Obtainium','cta.fdroid':'Instalar desde F-Droid','cta.guide':'Guía completa',
   'hero.lead':'Material Island convierte el agujero de la cámara de cualquier Android&nbsp;12+ en una isla dinámica viva, con el color de Material You y las formas y muelles de Material&nbsp;3 Expressive. Gratis, de código abierto y sin cuenta.',
   'hero.meta':'Android 12 o superior · unos 3 MB · se actualiza desde GitHub',
   'hero.caption':'Música: píldora, tarjeta y luego la carátula completa sobre un desenfoque progresivo.',
