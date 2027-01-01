@@ -1,0 +1,1 @@
+- Chamadas recebidas: o cartão da chamada não se recolhe mais para a pílula pequena, perdendo os botões, quando a chamada chega junto com várias mensagens.

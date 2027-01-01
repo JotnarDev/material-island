@@ -1,0 +1,1 @@
+- Llamadas entrantes: la tarjeta de la llamada ya no se encoge a la píldora pequeña, perdiendo sus botones, cuando la llamada llega a la vez que varios mensajes.

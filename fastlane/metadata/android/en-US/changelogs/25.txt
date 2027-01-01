@@ -1,0 +1,1 @@
+- Incoming calls: the call card no longer folds into the small pill, losing its buttons, when the call arrives at the same moment as several messages.
